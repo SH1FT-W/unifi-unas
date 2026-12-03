@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
+from typing import Any, cast
 
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
@@ -31,6 +32,16 @@ def unas_device_info(coordinator: UnasCoordinator) -> DeviceInfo:
         sw_version=system.firmware,
         configuration_url=f"https://{coordinator.client.host}/drive",
     )
+
+
+def device_info_fields(info: DeviceInfo) -> Mapping[str, Any]:
+    """The set fields of a device info, as keyword arguments for the device registry.
+
+    DeviceInfo is a dataclass since HA 2026.12 (unpacking it is deprecated, use `as_dict()`), a TypedDict before."""
+    as_dict = getattr(info, "as_dict", None)
+    if as_dict is not None:
+        return cast("dict[str, Any]", as_dict())
+    return cast("Mapping[str, Any]", info)
 
 
 def disk_identifier(disk: Disk) -> str:
@@ -68,17 +79,18 @@ class UnasDiskEntity(CoordinatorEntity[UnasCoordinator]):
         self._attr_translation_key = key
         ident = disk_identifier(disk)
         self._attr_unique_id = f"{entry_key(coordinator.config_entry)}_{ident}_{key}"
-        info = DeviceInfo(
+        # The UNAS device is registered in async_setup_entry before the platforms create any entity
+        assert coordinator.device_id is not None
+        # All fields through the constructor: setting an item on a DeviceInfo is deprecated since HA 2026.12
+        self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"{entry_key(coordinator.config_entry)}_{ident}")},
             model=disk.model or disk.type,
             translation_key="ssd" if disk.type == "SSD" else "disk",
             translation_placeholders={"name": coordinator.data.system.name, "slot": disk.slot},
             serial_number=disk.serial or None,
             sw_version=disk.firmware or None,
+            via_device_id=coordinator.device_id,
         )
-        if coordinator.device_id:
-            info["via_device_id"] = coordinator.device_id
-        self._attr_device_info = info
 
     @property
     def disk(self) -> Disk | None:

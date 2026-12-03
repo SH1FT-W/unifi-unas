@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Fixed:** After a new password (re-authenticate), Reconfigure or a confirmed certificate change, the integration was loaded twice in a row. It now reloads once, and Home Assistant 2026.12 no longer logs that the integration "has an update listener and should use it for scheduling a reload".
+- **Fixed:** Home Assistant 2026.12 logged warnings about dict style device info ("device infos are dataclasses"), which stops working in 2027.12. The UNAS and its disks are now described the new way, older Home Assistant versions keep working.
 
 ## 26.11.5 – 20.11.2026
 

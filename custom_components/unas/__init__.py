@@ -16,7 +16,7 @@ from homeassistant.util.ssl import get_default_no_verify_context
 from .api import UnasClient, UnasError
 from .const import CONF_FINGERPRINT, DOMAIN
 from .coordinator import UnasConfigEntry, UnasCoordinator, delete_pool_issues
-from .entity import disk_identifier, entry_key, unas_device_info
+from .entity import device_info_fields, disk_identifier, entry_key, unas_device_info
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -84,7 +84,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: UnasConfigEntry) -> bool
     coordinator = UnasCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
-    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, **unas_device_info(coordinator))
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, **device_info_fields(unas_device_info(coordinator))
+    )
     coordinator.device_id = device.id
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Produktbild kommt aus dem Internet; der Start wartet nicht darauf

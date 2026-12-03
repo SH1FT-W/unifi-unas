@@ -35,6 +35,19 @@ async def _tick(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     await hass.async_block_till_done()
 
 
+async def test_device_info_without_mapping_access(hass: HomeAssistant, unas: AiohttpClientMocker) -> None:
+    """Device infos are dataclasses since HA 2026.12; dict-style use (unpacking, item assignment) is logged and
+    stops working in 2027.12. The integration builds them through the constructor only."""
+    with patch.object(dr, "report_usage", wraps=dr.report_usage) as report:
+        entry = MockConfigEntry(domain=DOMAIN, title="UNAS 2", unique_id=MAC, data=ENTRY_DATA)
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert [c.args[0] for c in report.call_args_list if "device infos are dataclasses" in str(c.args[0])] == []
+    disk = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, f"{MAC}_disk_SERIAL1"), entry.entry_id)
+    assert disk is not None and disk.via_device_id == entry.runtime_data.device_id
+
+
 async def test_devices_and_values(hass: HomeAssistant, setup: MockConfigEntry) -> None:
     dev_reg = dr.async_get(hass)
     unas = dev_reg.async_get_device_by_identifier((DOMAIN, MAC), setup.entry_id)
