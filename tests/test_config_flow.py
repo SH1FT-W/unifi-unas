@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator
 from ipaddress import ip_address
 from typing import Any
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
+from homeassistant import config_entries
 from homeassistant.config_entries import SOURCE_USER, SOURCE_ZEROCONF
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -16,10 +18,30 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
+from custom_components import unas as unas_init
 from custom_components.unas.api import UnasError
 from custom_components.unas.const import DOMAIN
 
 from .conftest import BASE, ENTRY_DATA, FINGERPRINT, HOST, MAC, V2, fixture, mock_unas
+
+
+@pytest.fixture
+def usage_reports() -> Generator[MagicMock]:
+    """Home Assistant's report_usage, still called through: a flow that reloads an entry with an update listener
+    lands here (logged for custom integrations since 2026.12, an error for core ones)."""
+    with patch.object(config_entries, "report_usage", wraps=config_entries.report_usage) as mock:
+        yield mock
+
+
+def _reload_reports(mock: MagicMock) -> list[str]:
+    return [str(c.args[0]) for c in mock.call_args_list if "update listener" in str(c.args[0])]
+
+
+@pytest.fixture
+def entry_setups() -> Generator[MagicMock]:
+    """Counts entry setups: a flow that changes the entry must reload it exactly once."""
+    with patch.object(unas_init, "async_setup_entry", wraps=unas_init.async_setup_entry) as mock:
+        yield mock
 
 
 async def _start(hass: HomeAssistant) -> str:
@@ -69,7 +91,14 @@ async def test_already_configured_updates_host(hass: HomeAssistant, unas: Aiohtt
     assert entry.data["host"] == ENTRY_DATA["host"]
 
 
-async def test_reauth(hass: HomeAssistant, setup: MockConfigEntry, aioclient_mock: AiohttpClientMocker) -> None:
+async def test_reauth(
+    hass: HomeAssistant,
+    setup: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    usage_reports: MagicMock,
+    entry_setups: MagicMock,
+) -> None:
+    coordinator = setup.runtime_data
     result = await setup.start_reauth_flow(hass)
     assert result["step_id"] == "reauth_confirm"
 
@@ -87,12 +116,22 @@ async def test_reauth(hass: HomeAssistant, setup: MockConfigEntry, aioclient_moc
     assert result["reason"] == "reauth_successful"
     assert setup.data["password"] == "neu"
     await hass.async_block_till_done()  # Neuladen abwarten, dann sauber entladen
+    assert setup.state is config_entries.ConfigEntryState.LOADED
+    assert setup.runtime_data is not coordinator  # reloaded with the new data
+    assert entry_setups.call_count == 1  # once, not by the flow and the update listener both
+    assert _reload_reports(usage_reports) == []
     await hass.config_entries.async_unload(setup.entry_id)
 
 
 async def test_reconfigure(
-    hass: HomeAssistant, setup: MockConfigEntry, aioclient_mock: AiohttpClientMocker, read_fingerprint: AsyncMock
+    hass: HomeAssistant,
+    setup: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    read_fingerprint: AsyncMock,
+    usage_reports: MagicMock,
+    entry_setups: MagicMock,
 ) -> None:
+    coordinator = setup.runtime_data
     result = await setup.start_reconfigure_flow(hass)
     assert result["step_id"] == "reconfigure"
 
@@ -115,6 +154,10 @@ async def test_reconfigure(
     assert setup.data["password"] == "neu"
     assert setup.data["fingerprint"] == "cd" * 32
     await hass.async_block_till_done()  # Neuladen abwarten, dann sauber entladen
+    assert setup.state is config_entries.ConfigEntryState.LOADED
+    assert setup.runtime_data is not coordinator  # reloaded with the new data
+    assert entry_setups.call_count == 1  # once, not by the flow and the update listener both
+    assert _reload_reports(usage_reports) == []
     await hass.config_entries.async_unload(setup.entry_id)
 
 

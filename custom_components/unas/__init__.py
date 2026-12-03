@@ -89,13 +89,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: UnasConfigEntry) -> bool
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Produktbild kommt aus dem Internet; der Start wartet nicht darauf
     entry.async_create_background_task(hass, coordinator.async_load_pictures(), "unas device picture")
-    # Geänderte Optionen (Zertifikat prüfen) gelten nach dem Neuladen
-    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    # No update listener: the options flow, config flows and the certificate repair each reload the entry once
+    # themselves (a listener reloaded a second time, and HA 2026.12 logs flows that reload with one present).
     return True
-
-
-async def _async_options_updated(hass: HomeAssistant, entry: UnasConfigEntry) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: UnasConfigEntry) -> bool:

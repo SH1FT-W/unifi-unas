@@ -19,6 +19,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
+from custom_components import unas as unas_init
 from custom_components.unas.api import UnasClient, UnasError, format_fingerprint
 from custom_components.unas.const import DOMAIN
 
@@ -98,9 +99,11 @@ async def test_certificate_changed_creates_repair_and_fix_accepts_it(
     assert result["type"] == "form"
     assert result["description_placeholders"]["new"] == format_fingerprint(NEW_FINGERPRINT)
     mock_unas(aioclient_mock)
-    result = await flow.async_step_confirm({})
-    assert result["type"] == "create_entry"
-    await hass.async_block_till_done()
+    with patch.object(unas_init, "async_setup_entry", wraps=unas_init.async_setup_entry) as setup_entry:
+        result = await flow.async_step_confirm({})
+        assert result["type"] == "create_entry"
+        await hass.async_block_till_done()
+    assert setup_entry.call_count == 1  # reloaded once, not by the repair and an update listener both
     assert entry.data["fingerprint"] == NEW_FINGERPRINT
     assert entry.runtime_data.client.fingerprint == NEW_FINGERPRINT
 

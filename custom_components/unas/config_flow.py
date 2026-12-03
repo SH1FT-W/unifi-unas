@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, CONF_VERIFY_SSL
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
@@ -195,8 +195,10 @@ class UnasConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
-class UnasOptionsFlow(OptionsFlow):
-    """Zertifikat prüfen: an nur mit vertrauenswürdigem Zertifikat auf der UNAS; die Verbindung wird vorher getestet."""
+class UnasOptionsFlow(OptionsFlowWithReload):
+    """Verify certificate: on only with a trusted certificate on the UNAS; the connection is tested first.
+
+    Home Assistant reloads the entry when the options changed."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

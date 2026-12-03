@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed:** After a new password (re-authenticate), Reconfigure or a confirmed certificate change, the integration was loaded twice in a row. It now reloads once, and Home Assistant 2026.12 no longer logs that the integration "has an update listener and should use it for scheduling a reload".
+
 ## 26.11.5 – 20.11.2026
 
 - **Fixed:** If UniFi OS or the Drive file services did not answer yet when Home Assistant started (for example right after the UNAS restarted), the display and status LED lights, the night mode times and the SMB, Time Machine and NFS sensors were missing until the integration was reloaded. They now appear with the next successful status poll (at most 5 minutes later).
