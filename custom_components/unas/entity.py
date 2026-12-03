@@ -1,4 +1,4 @@
-"""Gemeinsame Basis: ein Gerät für die UNAS, je Festplatte ein Untergerät (über die Seriennummer)."""
+"""Common base: one device for the UNAS, one sub-device per disk (by serial number)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from .coordinator import UnasConfigEntry, UnasCoordinator
 
 
 def entry_key(entry: UnasConfigEntry) -> str:
-    """Eindeutiger Schlüssel des Eintrags für unique_ids und Geräte: MAC, sonst die Eintrags-ID."""
+    """Unique key of the entry for unique_ids and devices: the MAC, otherwise the entry ID."""
     return entry.unique_id or entry.entry_id
 
 
@@ -45,7 +45,7 @@ def device_info_fields(info: DeviceInfo) -> Mapping[str, Any]:
 
 
 def disk_identifier(disk: Disk) -> str:
-    """Schlüssel einer Festplatte: Seriennummer, ohne Seriennummer der Schacht."""
+    """Key of a disk: its serial number, without one the bay."""
     return f"disk_{disk.serial or disk.slot}"
 
 
@@ -68,7 +68,7 @@ class UnasEntity(CoordinatorEntity[UnasCoordinator]):
 
 
 class UnasDiskEntity(CoordinatorEntity[UnasCoordinator]):
-    """Gehört zu einer Festplatte; wird sie entnommen, ist die Entität nicht verfügbar."""
+    """Belongs to a disk; once it is removed, the entity is unavailable."""
 
     _attr_has_entity_name = True
 
@@ -98,8 +98,8 @@ class UnasDiskEntity(CoordinatorEntity[UnasCoordinator]):
         if disk is not None and disk.serial == self._serial:
             return disk
         if not self._serial:
-            return None  # ohne Seriennummer zählt nur der Schacht
-        # Platte in einen anderen Schacht gesteckt
+            return None  # without a serial number only the bay counts
+        # disk moved to another bay
         return next((d for d in self.coordinator.data.disks.values() if d.serial == self._serial), None)
 
     @property
@@ -113,7 +113,7 @@ def track_new_items(
     create: Callable[[set[str]], list[Entity]],
     add: Callable[[list[Entity]], None],
 ) -> Callable[[], None]:
-    """Entitäten für neu auftauchende Festplatten/Laufwerke nachlegen (auch zur Laufzeit)."""
+    """Add entities for disks/drives that show up later (also while running)."""
     known: set[str] = set()
 
     @callback

@@ -1,4 +1,4 @@
-"""UNAS: UniFi-NAS (UNAS 2, UNAS Pro …) lokal über UniFi OS und UniFi Drive einbinden."""
+"""UNAS: UniFi NAS (UNAS 2, UNAS Pro …) locally through UniFi OS and UniFi Drive."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def create_client(
 
 
 async def async_read_fingerprint(hass: HomeAssistant, host: str) -> str:
-    """Fingerabdruck des Zertifikats, das die UNAS gerade zeigt (zum Merken bei Einrichtung oder Reparatur)."""
+    """Fingerprint of the certificate the UNAS presents right now (to remember at setup or in the repair)."""
     client = UnasClient(async_get_clientsession(hass, verify_ssl=False), host, "", "")
     return await client.certificate_fingerprint(get_default_no_verify_context())
 
@@ -71,7 +71,7 @@ def verify_ssl_option(entry: UnasConfigEntry) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: UnasConfigEntry) -> bool:
     verify_ssl = verify_ssl_option(entry)
     if not verify_ssl and not entry.data.get(CONF_FINGERPRINT):
-        # Einträge von vor dem Pinning: Zertifikat jetzt einmal merken
+        # Entries from before pinning: remember the certificate once now
         try:
             fingerprint = await async_read_fingerprint(hass, entry.data[CONF_HOST])
         except UnasError as err:
@@ -89,7 +89,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: UnasConfigEntry) -> bool
     )
     coordinator.device_id = device.id
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    # Produktbild kommt aus dem Internet; der Start wartet nicht darauf
+    # The product picture comes from the internet; startup does not wait for it
     entry.async_create_background_task(hass, coordinator.async_load_pictures(), "unas device picture")
     # No update listener: the options flow, config flows and the certificate repair each reload the entry once
     # themselves (a listener reloaded a second time, and HA 2026.12 logs flows that reload with one present).
@@ -106,7 +106,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: UnasConfigEntry) -> Non
 
 
 async def async_remove_config_entry_device(hass: HomeAssistant, entry: UnasConfigEntry, device: dr.DeviceEntry) -> bool:
-    """Ausgebaute Festplatten dürfen weg, die UNAS selbst und eingebaute Platten nicht."""
+    """Removed disks may be deleted, the UNAS itself and installed disks may not."""
     key = entry_key(entry)
     present = {f"{key}_{disk_identifier(d)}" for d in entry.runtime_data.data.disks.values()}
     return not any(domain == DOMAIN and (ident == key or ident in present) for domain, ident in device.identifiers)

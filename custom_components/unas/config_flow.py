@@ -1,7 +1,7 @@
-"""Einrichtung: Adresse der UNAS und ein lokales UniFi-OS-Konto (kein UI-Konto mit Zwei-Faktor).
+"""Setup: address of the UNAS and a local UniFi OS account (no UI account with two-factor authentication).
 
-Ohne „Zertifikat prüfen“ merkt sich der Flow zuerst das Zertifikat der UNAS und schickt die Zugangsdaten nur an
-dieses (trust on first use); später gilt nur noch dieses Zertifikat.
+Without "Verify certificate" the flow first remembers the certificate of the UNAS and sends the credentials only to
+that one (trust on first use); from then on only this certificate is accepted.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ _VERIFY_SSL = vol.Optional(CONF_VERIFY_SSL, default=False)
 
 
 def _split(user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Zugangsdaten (entry.data) und Optionen (entry.options) aus einer Formulareingabe trennen."""
+    """Split a form input into credentials (entry.data) and options (entry.options)."""
     data = dict(user_input)
     verify = bool(data.pop(CONF_VERIFY_SSL, False))
     return data, {CONF_VERIFY_SSL: verify}
@@ -36,9 +36,9 @@ def _split(user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
 async def validate(
     hass: HomeAssistant, data: dict[str, Any], *, verify_ssl: bool = False
 ) -> tuple[str | None, str | None, str]:
-    """Anmelden und einmal abfragen → (Fehler, MAC, Name).
+    """Log in and query once → (error, MAC, name).
 
-    Ohne CA-Prüfung und ohne gemerktes Zertifikat liest es zuerst den Fingerabdruck und legt ihn in `data` ab."""
+    Without CA check and without a remembered certificate it first reads the fingerprint and stores it in `data`."""
     if verify_ssl:
         data.pop(CONF_FINGERPRINT, None)
     elif not data.get(CONF_FINGERPRINT):
@@ -77,12 +77,12 @@ class UnasConfigFlow(ConfigFlow, domain=DOMAIN):
         return UnasOptionsFlow()
 
     async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
-        """Gefunden über SMB-Ankündigung „UNAS-…“; /api/system bestätigt Modell und MAC ohne Anmeldung."""
+        """Found through the SMB announcement "UNAS-…"; /api/system confirms model and MAC without login."""
         return await self._async_discovered(str(discovery_info.ip_address))
 
     async def async_step_dhcp(self, discovery_info: DhcpServiceInfo) -> ConfigFlowResult:
-        """Von HAs DHCP-Erkennung gefunden (DHCP-Anfrage oder ARP-Tabelle, Ubiquiti-MAC): findet auch eine umbenannte
-        UNAS, die per mDNS nicht mehr „UNAS-…“ heißt. /api/system bestätigt Modell und MAC ohne Anmeldung."""
+        """Found by HA's DHCP discovery (DHCP request or ARP table, Ubiquiti MAC): also finds a renamed UNAS that is no
+        longer called "UNAS-…" over mDNS. /api/system confirms model and MAC without login."""
         return await self._async_discovered(discovery_info.ip)
 
     async def _async_discovered(self, host: str) -> ConfigFlowResult:
@@ -144,7 +144,7 @@ class UnasConfigFlow(ConfigFlow, domain=DOMAIN):
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Neues Passwort, z. B. nachdem es in UniFi OS geändert wurde."""
+        """New password, for example after it was changed in UniFi OS."""
         entry = self._get_reauth_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -168,12 +168,12 @@ class UnasConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Neue IP-Adresse oder anderes Konto."""
+        """New IP address or another account."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
             data = {**entry.data, **user_input}
-            # Neue Adresse oder neu aufgesetzte UNAS: Zertifikat neu merken
+            # New address or a UNAS set up anew: remember the certificate again
             data.pop(CONF_FINGERPRINT, None)
             error, mac, _name = await validate(self.hass, data, verify_ssl=verify_ssl_option(entry))
             if error is None:
@@ -204,7 +204,7 @@ class UnasOptionsFlow(OptionsFlowWithReload):
         errors: dict[str, str] = {}
         if user_input is not None:
             verify = bool(user_input[CONF_VERIFY_SSL])
-            # Prüfen an einer Kopie: ein gemerkter Fingerabdruck bleibt im Eintrag (fehlt er, merkt ihn das Setup)
+            # Check on a copy: a remembered fingerprint stays in the entry (if missing, the setup remembers it)
             error, _mac, _name = await validate(self.hass, dict(self.config_entry.data), verify_ssl=verify)
             if error is None:
                 return self.async_create_entry(data={CONF_VERIFY_SSL: verify})
