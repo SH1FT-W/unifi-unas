@@ -135,6 +135,8 @@ class Drive:
     quota: int | None = None
     members: int | None = None
     remote_backup_enabled: bool = False
+    # Storage pool the drive lives on ("" = not reported)
+    pool_id: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -273,6 +275,7 @@ def parse_drive(raw: dict[str, Any]) -> Drive:
         quota=quota if quota is not None and quota > 0 else None,
         members=_int(raw.get("memberCount")),
         remote_backup_enabled=bool(protections.get("remoteBackupEnabled")),
+        pool_id=str(raw.get("storagePoolId") or ""),
     )
 
 

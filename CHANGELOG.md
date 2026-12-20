@@ -4,7 +4,7 @@
 
 - **New:** French, Dutch, Spanish and Italian.
 - **New:** A drive renamed in UniFi Drive takes its new name in Home Assistant without a reload. The entity ID stays, a name you set yourself is kept.
-- **New:** The usage sensor of a drive deleted in UniFi Drive is removed by itself once the drive has been missing from the list for an hour (over several successful polls, and only while all pools are healthy). A failed poll or an empty list removes nothing. Should the drive come back, its sensor returns.
+- **New:** The usage sensor of a drive deleted in UniFi Drive is removed by itself once the drive has been missing from the list for an hour (over several successful polls, and only while the pool it was on is still there and healthy). A failed poll, an empty list or a pool that is damaged or gone removes nothing. Should the drive come back, its sensor returns.
 - **Changed:** Data scrubbing covers all storage pools instead of only the first. "Data scrubbing" shows a scrub running on any pool, "Last data scrubbing" the oldest last run of all pools (unknown while a pool was never checked), both with the attribute `pools` per pool. "Start data scrubbing" starts every pool that is not scrubbing yet, and still tries the others if one refuses. With a single pool nothing changes.
 
 ## 26.12.2 – 20.12.2026

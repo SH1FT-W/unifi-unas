@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 from datetime import timedelta
 from typing import Any
+from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE
@@ -134,7 +135,7 @@ async def test_listener_calls_without_new_poll_do_not_count(
     assert _registered(hass, TIME_MACHINE)
 
 
-async def test_drive_deleted_while_home_assistant_was_off(
+async def test_drive_deleted_while_home_assistant_was_off_stays(
     hass: HomeAssistant,
     setup: MockConfigEntry,
     aioclient_mock: AiohttpClientMocker,
@@ -145,12 +146,47 @@ async def test_drive_deleted_while_home_assistant_was_off(
     mock_unas(aioclient_mock, drives=_drives(without=TIME_MACHINE_ID))
     assert await hass.config_entries.async_setup(setup.entry_id)
     await hass.async_block_till_done()
-    # Left over in the registry from before, not provided by the integration any more
-    assert _registered(hass, TIME_MACHINE)
-    for _ in range(2):
+    # Left over in the registry from before; its pool is not known, so it is never counted as gone
+    for _ in range(4):
         freezer.tick(DRIVE_GONE_AFTER)
         await _tick(hass, setup)
-    assert not _registered(hass, TIME_MACHINE)
+    assert _registered(hass, TIME_MACHINE)
+
+
+async def test_drive_of_vanished_pool_stays(
+    hass: HomeAssistant,
+    setup: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # Time Machine lives on a second pool; that pool vanishes from the answer together with its drive
+    drives = _drives()
+    for drive in drives["drives"]:
+        if drive["id"] == TIME_MACHINE_ID:
+            drive["storagePoolId"] = POOL2_ID
+    mock_unas(aioclient_mock, drives=drives, storage=_two_pools())
+    await _tick(hass, setup)
+    mock_unas(aioclient_mock, drives=_drives(without=TIME_MACHINE_ID))
+    for _ in range(4):
+        freezer.tick(DRIVE_GONE_AFTER)
+        await _tick(hass, setup)
+    # The remaining pool is healthy, but the drive's own pool is gone: no evidence the drive was deleted
+    assert _registered(hass, TIME_MACHINE)
+
+
+async def test_wall_clock_jump_does_not_shorten_the_wait(
+    hass: HomeAssistant,
+    setup: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    mock_unas(aioclient_mock, drives=_drives(without=TIME_MACHINE_ID))
+    with patch("custom_components.unas.sensor.monotonic", return_value=1000.0):
+        for _ in range(4):
+            # The wall clock jumps (e.g. NTP correction), the monotonic clock does not move
+            freezer.tick(DRIVE_GONE_AFTER)
+            await _tick(hass, setup)
+    assert _registered(hass, TIME_MACHINE)
 
 
 async def test_damaged_pool_suspends_drive_removal(

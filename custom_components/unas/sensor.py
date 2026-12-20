@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
+from time import monotonic
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -27,7 +28,6 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
-from homeassistant.util import dt as dt_util
 
 from .api import Disk, Pool, UnasData
 from .const import DOMAIN
@@ -388,15 +388,19 @@ def track_deleted_drives(hass: HomeAssistant, coordinator: UnasCoordinator, know
     """Remove the usage sensor of a drive that is no longer listed (deleted in UniFi Drive, or no longer visible to
     the account) from the entity registry.
 
-    Only a drive list from a successful poll that names other drives counts, while every pool reports healthy (the
-    drives of a pool that is damaged or still importing might be left out), and the drive must be missing from it
-    for DRIVE_GONE_POLLS polls in a row spanning DRIVE_GONE_AFTER. Sensors left in the registry from before a
-    restart (drive deleted while Home Assistant was off) are covered as well. Should the drive come back, it gets a
-    new sensor (HA restores entity ID and settings of the removed one)."""
+    Only a drive list from a successful poll that names other drives counts, and only for a drive whose storage pool
+    (as last seen while the drive was listed) is still in the answer and reports healthy: the drives of a pool that
+    is damaged, importing or gone altogether might be left out. The drive must then be missing for DRIVE_GONE_POLLS
+    polls in a row spanning DRIVE_GONE_AFTER (measured on the monotonic clock, so a jump of the wall clock does not
+    shorten it). A sensor whose drive was never seen since the entry was loaded (e.g. deleted while Home Assistant
+    was off) has no known pool and stays. Should the drive come back, it gets a new sensor (HA restores entity ID
+    and settings of the removed one)."""
     entry = coordinator.config_entry
     prefix = f"{entry_key(entry)}_drive_"
-    # drive id -> (first poll it was missing in, number of polls in a row it was missing in)
-    missing: dict[str, tuple[datetime, int]] = {}
+    # drive id -> (monotonic time of the first poll it was missing in, number of polls in a row it was missing in)
+    missing: dict[str, tuple[float, int]] = {}
+    # drive id -> storage pool it was last listed on
+    pool_of: dict[str, str] = {}
     last_data: list[UnasData | None] = [None]
 
     @callback
@@ -406,8 +410,9 @@ def track_deleted_drives(hass: HomeAssistant, coordinator: UnasCoordinator, know
         if not coordinator.last_update_success or data is last_data[0]:
             return
         last_data[0] = data
-        if not data.drives or not data.pools or any(p.damaged is not False for p in data.pools.values()):
-            # No evidence: nothing listed yet, or a pool whose drives might be missing from the list
+        pool_of.update({drive.id: drive.pool_id for drive in data.drives.values() if drive.pool_id})
+        if not data.drives:
+            # No evidence: nothing listed (e.g. while Drive starts up)
             missing.clear()
             return
         registry = er.async_get(hass)
@@ -419,20 +424,26 @@ def track_deleted_drives(hass: HomeAssistant, coordinator: UnasCoordinator, know
             and reg.translation_key == "drive_usage"
             and reg.unique_id.startswith(prefix)
         }
-        now = dt_util.utcnow()
+        now = monotonic()
         for drive_id in list(missing):
             if drive_id in data.drives or drive_id not in sensors:
                 del missing[drive_id]
         for drive_id, entity_id in sensors.items():
             if drive_id in data.drives:
                 continue
+            pool = data.pools.get(pool_of.get(drive_id, ""))
+            if pool is None or pool.damaged is not False:
+                # Pool unknown, gone or not healthy: its drives might just not be listed, start counting anew
+                missing.pop(drive_id, None)
+                continue
             since, polls = missing.get(drive_id, (now, 0))
             polls += 1
-            if polls >= DRIVE_GONE_POLLS and now - since >= DRIVE_GONE_AFTER:
-                _LOGGER.debug("Drive %s is gone since %s, removing %s", drive_id, since, entity_id)
+            if polls >= DRIVE_GONE_POLLS and now - since >= DRIVE_GONE_AFTER.total_seconds():
+                _LOGGER.debug("Drive %s is gone, removing %s", drive_id, entity_id)
                 registry.async_remove(entity_id)
                 known.discard(drive_id)
                 del missing[drive_id]
+                pool_of.pop(drive_id, None)
             else:
                 missing[drive_id] = (since, polls)
 
