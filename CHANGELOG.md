@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Fixed:** A completely full storage showed "Storage free" (and an empty one "Storage used") as unknown instead of 0, so an automation on the free space could not fire. Unknown now only means that the UNAS reported no storage pool.
+- **Changed:** Setup and Reconfigure also accept the address as copied from the browser (for example `https://unas.local/drive`) or with stray spaces; before, this ended in "The UNAS does not answer".
+- **Changed:** Diagnostics also leave out the names of the UNAS and its drives, as personal drives carry the name of their user.
+- **Changed:** The setup text and the "lacks the rights" message now also name the display, status LED and night mode, which need UniFi OS admin rights as well.
+
 ## 26.12.1 – 03.12.2026
 
 - **Fixed:** After a new password (re-authenticate), Reconfigure or a confirmed certificate change, the integration was loaded twice in a row. It now reloads once, and Home Assistant 2026.12 no longer logs that the integration "has an update listener and should use it for scheduling a reload".

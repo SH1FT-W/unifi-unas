@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "UniFi UNAS",
-        "description": "Connects a UniFi NAS (UNAS 2, UNAS Pro …) through UniFi OS. Use a local UniFi OS account (not a UI account with two-factor login). For restart, shutdown and updates the account also needs UniFi OS admin rights.",
+        "description": "Connects a UniFi NAS (UNAS 2, UNAS Pro …) through UniFi OS. Use a local UniFi OS account (not a UI account with two-factor login). For restart, shutdown, updates and the display, status LED and night mode settings the account also needs UniFi OS admin rights.",
         "data": {
           "host": "Host",
           "username": "Username",
@@ -282,7 +282,7 @@
       "message": "This disk is no longer installed."
     },
     "no_permission": {
-      "message": "The account lacks the rights for this. Restart, shutdown and updates need UniFi OS admin rights."
+      "message": "The account lacks the rights for this. Restart, shutdown, updates and the display, status LED and night mode settings need UniFi OS admin rights."
     },
     "cert_changed": {
       "message": "The UNAS shows a different certificate than at setup. Check the repair notice."

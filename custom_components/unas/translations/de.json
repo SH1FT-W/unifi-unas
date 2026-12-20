@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "UniFi UNAS",
-        "description": "Bindet ein UniFi-NAS (UNAS 2, UNAS Pro …) über UniFi OS ein. Nimm ein lokales UniFi-OS-Konto (kein UI-Konto mit Zwei-Faktor-Anmeldung). Für Neustart, Ausschalten und Updates braucht das Konto zusätzlich Admin-Rechte in UniFi OS.",
+        "description": "Bindet ein UniFi-NAS (UNAS 2, UNAS Pro …) über UniFi OS ein. Nimm ein lokales UniFi-OS-Konto (kein UI-Konto mit Zwei-Faktor-Anmeldung). Für Neustart, Ausschalten, Updates sowie Display, Status-LED und Nachtmodus braucht das Konto zusätzlich Admin-Rechte in UniFi OS.",
         "data": {
           "host": "Adresse",
           "username": "Benutzername",
@@ -282,7 +282,7 @@
       "message": "Diese Festplatte ist nicht mehr eingebaut."
     },
     "no_permission": {
-      "message": "Dem Konto fehlen die Rechte dafür. Neustart, Ausschalten und Updates brauchen Admin-Rechte in UniFi OS."
+      "message": "Dem Konto fehlen die Rechte dafür. Neustart, Ausschalten, Updates sowie Display, Status-LED und Nachtmodus brauchen Admin-Rechte in UniFi OS."
     },
     "cert_changed": {
       "message": "Die UNAS zeigt ein anderes Zertifikat als bei der Einrichtung. Sieh dir die Reparatur-Meldung an."
