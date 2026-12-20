@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
+import logging
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -21,16 +22,26 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
+from homeassistant.util import dt as dt_util
 
 from .api import Disk, Pool, UnasData
+from .const import DOMAIN
 from .coordinator import UnasConfigEntry, UnasCoordinator
-from .entity import UnasDiskEntity, UnasEntity, disk_keys, disks_for, track_new_items
+from .entity import UnasDiskEntity, UnasEntity, disk_keys, disks_for, entry_key, track_new_items
+
+_LOGGER = logging.getLogger(__name__)
 
 PARALLEL_UPDATES = 0
+
+# A drive missing from the drive list counts as deleted only after this long and this many successful polls in a
+# row; a failed poll or an empty list (Drive still starting) is no evidence either way
+DRIVE_GONE_AFTER = timedelta(hours=1)
+DRIVE_GONE_POLLS = 3
 
 POOL_STATES = ["ok", "degraded", "rebuilding", "initializing", "error", "other"]
 SCRUB_STATES = ["idle", "in_progress", "paused", "other"]
@@ -77,15 +88,40 @@ def worst_pool_state(data: UnasData) -> str | None:
     return None
 
 
-def first_pool(data: UnasData) -> Pool | None:
-    return min(data.pools.values(), key=lambda p: p.number, default=None)
+def pools_in_order(data: UnasData) -> list[Pool]:
+    return sorted(data.pools.values(), key=lambda p: p.number)
+
+
+def pool_scrub_state(pool: Pool) -> str:
+    return {"idle": "idle", "inProgress": "in_progress", "paused": "paused"}.get(pool.scrub_status, "other")
 
 
 def _scrub_state(data: UnasData) -> str | None:
-    pool = first_pool(data)
-    if pool is None:
+    """Over all pools: running beats paused beats unknown beats idle."""
+    states = {pool_scrub_state(p) for p in data.pools.values()}
+    return next((s for s in ("in_progress", "paused", "other", "idle") if s in states), None)
+
+
+def _scrub_last_run(data: UnasData) -> datetime | None:
+    """Oldest last run over all pools, i.e. when the pool checked longest ago was last checked.
+
+    Unknown as long as any pool was never checked, so a reminder on this value does not skip that pool."""
+    runs = [p.scrub_last_run for p in data.pools.values()]
+    if not runs or None in runs:
         return None
-    return {"idle": "idle", "inProgress": "in_progress", "paused": "paused"}.get(pool.scrub_status, "other")
+    return min(r for r in runs if r is not None)
+
+
+def _scrub_state_attributes(data: UnasData) -> dict[str, Any]:
+    return {"pools": {f"pool_{p.number}": pool_scrub_state(p) for p in pools_in_order(data)}}
+
+
+def _scrub_last_run_attributes(data: UnasData) -> dict[str, Any]:
+    return {
+        "pools": {
+            f"pool_{p.number}": p.scrub_last_run.isoformat() if p.scrub_last_run else None for p in pools_in_order(data)
+        }
+    }
 
 
 def _used_percent(data: UnasData) -> float | None:
@@ -107,6 +143,7 @@ def _memory_percent(data: UnasData) -> float | None:
 @dataclass(frozen=True, kw_only=True)
 class UnasSensorDescription(SensorEntityDescription):
     value_fn: Callable[[UnasData], StateType | datetime]
+    attributes_fn: Callable[[UnasData], dict[str, Any]] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -191,12 +228,14 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
         options=SCRUB_STATES,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=_scrub_state,
+        attributes_fn=_scrub_state_attributes,
     ),
     UnasSensorDescription(
         key="scrub_last_run",
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda d: p.scrub_last_run if (p := first_pool(d)) else None,
+        value_fn=_scrub_last_run,
+        attributes_fn=_scrub_last_run_attributes,
     ),
     UnasSensorDescription(
         key="cpu_load",
@@ -337,8 +376,68 @@ async def async_setup_entry(
     def _drive_entities(ids: set[str]) -> list[Entity]:
         return [DriveUsageSensor(coordinator, drive_id) for drive_id in ids]
 
+    known_drives: set[str] = set()
     entry.async_on_unload(track_new_items(coordinator, disk_keys, _disk_entities, async_add_entities))
-    entry.async_on_unload(track_new_items(coordinator, lambda d: d.drives.keys(), _drive_entities, async_add_entities))
+    entry.async_on_unload(
+        track_new_items(coordinator, lambda d: d.drives.keys(), _drive_entities, async_add_entities, known_drives)
+    )
+    entry.async_on_unload(track_deleted_drives(hass, coordinator, known_drives))
+
+
+def track_deleted_drives(hass: HomeAssistant, coordinator: UnasCoordinator, known: set[str]) -> Callable[[], None]:
+    """Remove the usage sensor of a drive that is no longer listed (deleted in UniFi Drive, or no longer visible to
+    the account) from the entity registry.
+
+    Only a drive list from a successful poll that names other drives counts, while every pool reports healthy (the
+    drives of a pool that is damaged or still importing might be left out), and the drive must be missing from it
+    for DRIVE_GONE_POLLS polls in a row spanning DRIVE_GONE_AFTER. Sensors left in the registry from before a
+    restart (drive deleted while Home Assistant was off) are covered as well. Should the drive come back, it gets a
+    new sensor (HA restores entity ID and settings of the removed one)."""
+    entry = coordinator.config_entry
+    prefix = f"{entry_key(entry)}_drive_"
+    # drive id -> (first poll it was missing in, number of polls in a row it was missing in)
+    missing: dict[str, tuple[datetime, int]] = {}
+    last_data: list[UnasData | None] = [None]
+
+    @callback
+    def _check() -> None:
+        data = coordinator.data
+        # Listeners also run after failed polls and for the product picture: count each new poll result once
+        if not coordinator.last_update_success or data is last_data[0]:
+            return
+        last_data[0] = data
+        if not data.drives or not data.pools or any(p.damaged is not False for p in data.pools.values()):
+            # No evidence: nothing listed yet, or a pool whose drives might be missing from the list
+            missing.clear()
+            return
+        registry = er.async_get(hass)
+        sensors = {
+            reg.unique_id.removeprefix(prefix): reg.entity_id
+            for reg in er.async_entries_for_config_entry(registry, entry.entry_id)
+            if reg.domain == "sensor"
+            and reg.platform == DOMAIN
+            and reg.translation_key == "drive_usage"
+            and reg.unique_id.startswith(prefix)
+        }
+        now = dt_util.utcnow()
+        for drive_id in list(missing):
+            if drive_id in data.drives or drive_id not in sensors:
+                del missing[drive_id]
+        for drive_id, entity_id in sensors.items():
+            if drive_id in data.drives:
+                continue
+            since, polls = missing.get(drive_id, (now, 0))
+            polls += 1
+            if polls >= DRIVE_GONE_POLLS and now - since >= DRIVE_GONE_AFTER:
+                _LOGGER.debug("Drive %s is gone since %s, removing %s", drive_id, since, entity_id)
+                registry.async_remove(entity_id)
+                known.discard(drive_id)
+                del missing[drive_id]
+            else:
+                missing[drive_id] = (since, polls)
+
+    _check()
+    return coordinator.async_add_listener(_check)
 
 
 class UnasSensor(UnasEntity, SensorEntity):
@@ -351,6 +450,11 @@ class UnasSensor(UnasEntity, SensorEntity):
     @property
     def native_value(self) -> StateType | datetime:
         return self.entity_description.value_fn(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        attributes_fn = self.entity_description.attributes_fn
+        return attributes_fn(self.coordinator.data) if attributes_fn else None
 
 
 class UnasDiskSensor(UnasDiskEntity, SensorEntity):
@@ -391,6 +495,19 @@ class DriveUsageSensor(UnasEntity, SensorEntity):
     @property
     def available(self) -> bool:
         return super().available and self._drive_id in self.coordinator.data.drives
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        drive = self.coordinator.data.drives.get(self._drive_id)
+        if drive is not None and drive.name != self.translation_placeholders.get("drive"):
+            # Drive renamed in UniFi Drive: take the new name without a reload. The entity ID stays.
+            self._attr_translation_placeholders = {"drive": drive.name}
+            # name is a cached property of Entity that the placeholders do not invalidate
+            self.__dict__.pop("name", None)
+            if self.registry_entry is not None:
+                # Original name in the registry (shown in the entity settings) follows as well
+                er.async_get(self.hass).async_update_entity(self.entity_id, original_name=self.name)
+        super()._handle_coordinator_update()
 
     @property
     def native_value(self) -> int | None:

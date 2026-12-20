@@ -12,11 +12,11 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .api import Disk, UnasClient
+from .api import Disk, UnasClient, UnasError
 from .const import DOMAIN, SMART_TEST_EXTENDED, SMART_TEST_QUICK
 from .coordinator import UnasConfigEntry, UnasCoordinator
 from .entity import UnasDiskEntity, UnasEntity, disk_keys, disks_for, track_new_items
-from .sensor import first_pool
+from .sensor import pool_scrub_state, pools_in_order
 
 PARALLEL_UPDATES = 1
 
@@ -27,11 +27,27 @@ class UnasButtonDescription(ButtonEntityDescription):
 
 
 async def _start_scrub(coordinator: UnasCoordinator) -> None:
-    pool = first_pool(coordinator.data)
-    if pool is None:
+    """Start data scrubbing on every pool that is not scrubbing already, one after another."""
+    pools = pools_in_order(coordinator.data)
+    if not pools:
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="no_pool")
+    pool_ids = [p.id for p in pools if pool_scrub_state(p) != "in_progress"]
+    if not pool_ids:
+        return  # already running everywhere
     client: UnasClient = coordinator.client
-    await coordinator.async_command(lambda: client.start_scrub(pool.id))
+
+    async def _start_all() -> None:
+        # Try every pool; one that refuses does not keep the others from starting
+        error: UnasError | None = None
+        for pool_id in pool_ids:
+            try:
+                await client.start_scrub(pool_id)
+            except UnasError as err:
+                error = error or err
+        if error is not None:
+            raise error
+
+    await coordinator.async_command(_start_all)
 
 
 BUTTONS: tuple[UnasButtonDescription, ...] = (

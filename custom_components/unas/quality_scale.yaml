@@ -104,7 +104,7 @@ rules:
       Platten, der von selbst verschwindet, sobald der Pool wieder gesund ist.
   stale-devices:
     status: done
-    comment: Ausgebaute Festplatten lassen sich entfernen (async_remove_config_entry_device).
+    comment: Ausgebaute Festplatten lassen sich entfernen (async_remove_config_entry_device); Sensoren gelöschter Drive-Laufwerke entfernt die Integration selbst nach einer Stunde.
 
   # Platinum
   async-dependency:

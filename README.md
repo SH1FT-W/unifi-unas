@@ -59,7 +59,7 @@ New address or another account: **three dots > Reconfigure**. Verify certificate
 <a id="entities"></a>
 ## Entities
 
-IDs for a UNAS named "UNAS 2". Names are in English and German. New disks and drives appear without a restart.
+IDs for a UNAS named "UNAS 2". Names are in English, German, French, Dutch, Spanish and Italian. New disks and drives appear without a restart, a renamed drive takes its new name, and the sensor of a deleted drive goes away by itself after an hour.
 
 | Entity | Shows |
 |:--|:--|
@@ -81,7 +81,7 @@ IDs for a UNAS named "UNAS 2". Names are in English and German. New disks and dr
 |:--|:--|
 | `sensor.unas_2_storage_read`, `_storage_write` | Throughput of all disks, average of 5 minutes |
 | `sensor.unas_2_disks_at_risk`, `_hottest_disk` | Count and temperature |
-| `sensor.unas_2_data_scrubbing`, `_last_data_scrubbing` | State and last run of the scrub (first pool) |
+| `sensor.unas_2_data_scrubbing`, `_last_data_scrubbing` | State and last run of the scrub over all pools, per pool as attribute `pools` |
 | `sensor.unas_2_cpu_load`, `_cpu_temperature`, `_memory_usage`, `_started` | System |
 | `sensor.unas_2_network_receive`, `_network_transmit`, `_link_speed` | Network, so a port stuck at 1 GbE stands out |
 | `binary_sensor.unas_2_smb`, `_time_machine`, `_nfs` | Services |
@@ -139,7 +139,7 @@ actions:
 
 - No API key: on a UNAS 2 it misses drive usage, updates and throughput and cannot switch anything, so the integration logs in with a local account.
 - UniFi Drive does not say what the health scores 1 to 4 mean, hence only Good and Check. A pool state the integration has not seen yet makes the pool sensor unknown instead of raising an alarm.
-- Data scrubbing refers to the first pool. The SSD cache of the Pro models is not shown separately.
+- Data scrubbing covers all pools: the state shows a running scrub on any pool, the last run is the oldest of all pools (unknown while a pool was never checked), and the button starts every pool that is not scrubbing yet. The SSD cache of the Pro models is not shown separately.
 - Snapshots, shares, remote backup and users are not managed. Installing updates is called like the UniFi interface does it, but is only verified once an update shows up.
 
 <details>

@@ -112,15 +112,18 @@ def track_new_items(
     keys: Callable[[UnasData], Iterable[str]],
     create: Callable[[set[str]], list[Entity]],
     add: Callable[[list[Entity]], None],
+    known: set[str] | None = None,
 ) -> Callable[[], None]:
-    """Add entities for disks/drives that show up later (also while running)."""
-    known: set[str] = set()
+    """Add entities for disks/drives that show up later (also while running).
+
+    `known` may be passed in so a caller can forget a key again (removed drive) and have it added anew."""
+    seen: set[str] = set() if known is None else known
 
     @callback
     def _check() -> None:
-        new = set(keys(coordinator.data)) - known
+        new = set(keys(coordinator.data)) - seen
         if new:
-            known.update(new)
+            seen.update(new)
             add(create(new))
 
     _check()
