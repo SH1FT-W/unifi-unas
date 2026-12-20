@@ -1,0 +1,316 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "UniFi UNAS",
+        "description": "Connecte un NAS UniFi (UNAS 2, UNAS Pro …) via UniFi OS. Utilisez un compte UniFi OS local (pas un compte UI avec connexion à deux facteurs). Pour le redémarrage, l'arrêt, les mises à jour ainsi que l'écran, la LED d'état et le mode nuit, le compte a aussi besoin des droits d'administrateur UniFi OS.",
+        "data": {
+          "host": "Hôte",
+          "username": "Nom d'utilisateur",
+          "password": "Mot de passe",
+          "verify_ssl": "Vérifier le certificat"
+        },
+        "data_description": {
+          "host": "Adresse IP ou nom d'hôte de l'UNAS.",
+          "username": "Compte UniFi OS local avec accès à UniFi Drive.",
+          "verify_ssl": "Désactivé par défaut : UniFi OS utilise un certificat autosigné, l'intégration retient donc le certificat présenté par l'UNAS lors de la configuration et n'accepte ensuite que celui-ci. N'activez cette option que si l'UNAS possède un certificat d'une autorité de confiance."
+        }
+      },
+      "reauth_confirm": {
+        "title": "UniFi UNAS : nouvelle connexion",
+        "description": "L'UNAS a refusé la connexion pour {name}. Saisissez à nouveau le nom d'utilisateur et le mot de passe.",
+        "data": {
+          "username": "Nom d'utilisateur",
+          "password": "Mot de passe"
+        }
+      },
+      "reconfigure": {
+        "title": "UniFi UNAS",
+        "data": {
+          "host": "Hôte",
+          "username": "Nom d'utilisateur",
+          "password": "Mot de passe"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "UniFi UNAS",
+        "description": "{name} trouvé à l'adresse {host}. Saisissez un compte UniFi OS local.",
+        "data": {
+          "username": "Nom d'utilisateur",
+          "password": "Mot de passe",
+          "verify_ssl": "Vérifier le certificat"
+        },
+        "data_description": {
+          "verify_ssl": "Désactivé par défaut : UniFi OS utilise un certificat autosigné, l'intégration retient donc le certificat présenté par l'UNAS lors de la configuration et n'accepte ensuite que celui-ci. N'activez cette option que si l'UNAS possède un certificat d'une autorité de confiance."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "L'UNAS ne répond pas ou le certificat a été refusé. Vérifiez l'adresse et l'option du certificat.",
+      "invalid_auth": "Nom d'utilisateur ou mot de passe incorrect.",
+      "not_unas": "Cet appareil ne semble pas être un NAS UniFi.",
+      "unknown": "Erreur inattendue.",
+      "wrong_device": "Cette adresse appartient à un autre UNAS.",
+      "no_permission": "La connexion fonctionne, mais le compte n'a pas accès à UniFi Drive.",
+      "cert_changed": "L'UNAS présente un autre certificat que lors de la configuration. Consultez l'avis sous Paramètres → Réparations."
+    },
+    "abort": {
+      "already_configured": "Cet UNAS est déjà configuré.",
+      "reauth_successful": "Connexion mise à jour.",
+      "reconfigure_successful": "Paramètres enregistrés.",
+      "wrong_device": "Cette adresse appartient à un autre UNAS.",
+      "not_unas": "Cet appareil n'est pas un NAS UniFi."
+    },
+    "flow_title": "{name}"
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options UniFi UNAS",
+        "data": {
+          "verify_ssl": "Vérifier le certificat"
+        },
+        "data_description": {
+          "verify_ssl": "Désactivé par défaut : UniFi OS utilise un certificat autosigné, l'intégration retient donc le certificat présenté par l'UNAS lors de la configuration et n'accepte ensuite que celui-ci. N'activez cette option que si l'UNAS possède un certificat d'une autorité de confiance."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "L'UNAS ne répond pas ou le certificat a été refusé. Vérifiez l'adresse et l'option du certificat.",
+      "invalid_auth": "Nom d'utilisateur ou mot de passe incorrect.",
+      "not_unas": "Cet appareil ne semble pas être un NAS UniFi.",
+      "no_permission": "La connexion fonctionne, mais le compte n'a pas accès à UniFi Drive.",
+      "cert_changed": "L'UNAS présente un autre certificat que lors de la configuration. Consultez l'avis sous Paramètres → Réparations."
+    }
+  },
+  "device": {
+    "disk": {
+      "name": "{name} disque {slot}"
+    },
+    "ssd": {
+      "name": "{name} SSD {slot}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "storage_problem": {
+        "name": "Problème de stockage"
+      },
+      "pool_problem": {
+        "name": "Pool de stockage {pool}"
+      },
+      "disk_problem": {
+        "name": "Problème"
+      },
+      "smb": {
+        "name": "SMB"
+      },
+      "time_machine": {
+        "name": "Time Machine"
+      },
+      "nfs": {
+        "name": "NFS"
+      }
+    },
+    "button": {
+      "restart": {
+        "name": "Redémarrer"
+      },
+      "shutdown": {
+        "name": "Éteindre"
+      },
+      "start_scrub": {
+        "name": "Lancer la vérification des données"
+      },
+      "smart_test": {
+        "name": "Lancer un test SMART rapide"
+      },
+      "smart_test_extended": {
+        "name": "Lancer un test SMART étendu"
+      }
+    },
+    "light": {
+      "display": {
+        "name": "Écran"
+      },
+      "status_led": {
+        "name": "LED d'état"
+      }
+    },
+    "select": {
+      "fan_profile": {
+        "name": "Profil du ventilateur",
+        "state": {
+          "quiet": "Silencieux",
+          "default": "Par défaut",
+          "cooling": "Refroidissement"
+        }
+      }
+    },
+    "sensor": {
+      "storage_used": {
+        "name": "Stockage utilisé"
+      },
+      "storage_free": {
+        "name": "Stockage libre"
+      },
+      "storage_capacity": {
+        "name": "Capacité de stockage"
+      },
+      "storage_used_percent": {
+        "name": "Occupation du stockage"
+      },
+      "disks_at_risk": {
+        "name": "Disques à risque"
+      },
+      "hottest_disk": {
+        "name": "Disque le plus chaud"
+      },
+      "storage_read": {
+        "name": "Lecture stockage"
+      },
+      "storage_write": {
+        "name": "Écriture stockage"
+      },
+      "storage_status": {
+        "name": "État du stockage",
+        "state": {
+          "ok": "OK",
+          "degraded": "Dégradé",
+          "rebuilding": "Reconstruction",
+          "initializing": "Initialisation",
+          "error": "Erreur",
+          "other": "Autre"
+        }
+      },
+      "scrub_status": {
+        "name": "Vérification des données",
+        "state": {
+          "idle": "Inactive",
+          "in_progress": "En cours",
+          "paused": "En pause",
+          "other": "Autre"
+        }
+      },
+      "scrub_last_run": {
+        "name": "Dernière vérification des données"
+      },
+      "cpu_load": {
+        "name": "Charge CPU"
+      },
+      "cpu_temperature": {
+        "name": "Température CPU"
+      },
+      "memory_used": {
+        "name": "Utilisation de la mémoire"
+      },
+      "started": {
+        "name": "Démarré"
+      },
+      "network_receive": {
+        "name": "Réception réseau"
+      },
+      "network_transmit": {
+        "name": "Émission réseau"
+      },
+      "link_speed": {
+        "name": "Vitesse de liaison"
+      },
+      "drive_version": {
+        "name": "Version UniFi Drive"
+      },
+      "drive_usage": {
+        "name": "{drive} utilisé"
+      },
+      "temperature": {
+        "name": "Température"
+      },
+      "power_on_hours": {
+        "name": "Heures de fonctionnement"
+      },
+      "bad_sectors": {
+        "name": "Secteurs défectueux"
+      },
+      "uncorrectable_sectors": {
+        "name": "Secteurs non corrigibles"
+      },
+      "health_score": {
+        "name": "Santé",
+        "state": {
+          "good": "Bonne",
+          "check": "À vérifier"
+        }
+      },
+      "disk_read": {
+        "name": "Débit de lecture"
+      },
+      "disk_write": {
+        "name": "Débit d'écriture"
+      }
+    },
+    "time": {
+      "night_mode_start": {
+        "name": "Début du mode nuit"
+      },
+      "night_mode_end": {
+        "name": "Fin du mode nuit"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "UniFi OS"
+      },
+      "drive_app": {
+        "name": "UniFi Drive"
+      }
+    }
+  },
+  "exceptions": {
+    "unreachable": {
+      "message": "UNAS injoignable : {error}"
+    },
+    "auth_failed": {
+      "message": "L'UNAS a refusé la connexion."
+    },
+    "command_failed": {
+      "message": "L'UNAS n'a pas accepté la commande : {error}"
+    },
+    "no_pool": {
+      "message": "L'UNAS n'a aucun pool de stockage."
+    },
+    "disk_missing": {
+      "message": "Ce disque n'est plus installé."
+    },
+    "no_permission": {
+      "message": "Le compte n'a pas les droits nécessaires. Le redémarrage, l'arrêt, les mises à jour ainsi que les réglages de l'écran, de la LED d'état et du mode nuit exigent les droits d'administrateur UniFi OS."
+    },
+    "cert_changed": {
+      "message": "L'UNAS présente un autre certificat que lors de la configuration. Consultez l'avis de réparation."
+    }
+  },
+  "issues": {
+    "cert_changed": {
+      "title": "{name} : certificat modifié",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Accepter le nouveau certificat de {name} ?",
+            "description": "L'UNAS présente maintenant un autre certificat que celui retenu lors de la configuration, l'intégration n'envoie donc plus les identifiants.\n\nRetenu : `{old}`\nActuel : `{new}`\n\nC'est normal après une réinitialisation d'usine, une réinstallation d'UniFi OS ou un nouveau certificat. Si vous n'avez rien changé, n'acceptez pas : un autre appareil répond peut-être à cette adresse. Vous pouvez comparer l'empreinte avec le certificat que votre navigateur affiche pour l'UNAS."
+          }
+        },
+        "abort": {
+          "entry_removed": "L'UNAS n'est plus configuré.",
+          "cannot_connect": "L'UNAS ne répond pas. Réessayez dès qu'il est joignable."
+        }
+      }
+    },
+    "pool_damaged": {
+      "title": "{name} : le pool de stockage {pool} est endommagé",
+      "description": "Le pool de stockage {pool} ({raid}) de {name} a perdu sa protection : il ne peut plus supporter que la panne de {current} disques au lieu de {expected}. Un disque est très probablement défaillant ou a été retiré.\n\nOuvrez UniFi Drive, vérifiez le pool sous Stockage et remplacez le disque défaillant. Tant que le RAID n'est pas reconstruit, la panne d'un autre disque peut entraîner une perte de données : gardez une sauvegarde à portée de main.\n\nCet avis disparaît de lui-même dès que le pool est de nouveau sain."
+    },
+    "pool_damaged_disks": {
+      "title": "{name} : le pool de stockage {pool} est endommagé",
+      "description": "Le pool de stockage {pool} ({raid}) de {name} a perdu sa protection : il ne peut plus supporter que la panne de {current} disques au lieu de {expected}.\n\nDisques concernés (baie et état dans UniFi Drive) : {disks}\n\nOuvrez UniFi Drive, vérifiez le pool sous Stockage et remplacez le disque défaillant. Tant que le RAID n'est pas reconstruit, la panne d'un autre disque peut entraîner une perte de données : gardez une sauvegarde à portée de main.\n\nCet avis disparaît de lui-même dès que le pool est de nouveau sain."
+    }
+  }
+}

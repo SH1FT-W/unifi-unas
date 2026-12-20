@@ -1,0 +1,316 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "UniFi UNAS",
+        "description": "Koppelt een UniFi-NAS (UNAS 2, UNAS Pro …) via UniFi OS. Gebruik een lokaal UniFi OS-account (geen UI-account met tweestapsaanmelding). Voor herstarten, uitschakelen, updates en de instellingen van display, status-LED en nachtmodus heeft het account ook beheerdersrechten in UniFi OS nodig.",
+        "data": {
+          "host": "Host",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "verify_ssl": "Certificaat controleren"
+        },
+        "data_description": {
+          "host": "IP-adres of hostnaam van de UNAS.",
+          "username": "Lokaal UniFi OS-account met toegang tot UniFi Drive.",
+          "verify_ssl": "Standaard uit: UniFi OS gebruikt een zelfondertekend certificaat, daarom onthoudt de integratie het certificaat dat de UNAS bij het instellen toont en accepteert daarna alleen dat. Zet dit alleen aan als de UNAS een certificaat van een vertrouwde instantie heeft."
+        }
+      },
+      "reauth_confirm": {
+        "title": "UniFi UNAS: opnieuw aanmelden",
+        "description": "De UNAS heeft de aanmelding voor {name} geweigerd. Voer de gebruikersnaam en het wachtwoord opnieuw in.",
+        "data": {
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord"
+        }
+      },
+      "reconfigure": {
+        "title": "UniFi UNAS",
+        "data": {
+          "host": "Host",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "UniFi UNAS",
+        "description": "{name} gevonden op {host}. Voer een lokaal UniFi OS-account in.",
+        "data": {
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "verify_ssl": "Certificaat controleren"
+        },
+        "data_description": {
+          "verify_ssl": "Standaard uit: UniFi OS gebruikt een zelfondertekend certificaat, daarom onthoudt de integratie het certificaat dat de UNAS bij het instellen toont en accepteert daarna alleen dat. Zet dit alleen aan als de UNAS een certificaat van een vertrouwde instantie heeft."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De UNAS reageert niet of het certificaat is geweigerd. Controleer het adres en de certificaatoptie.",
+      "invalid_auth": "Gebruikersnaam of wachtwoord is onjuist.",
+      "not_unas": "Dit apparaat lijkt geen UniFi-NAS te zijn.",
+      "unknown": "Onverwachte fout.",
+      "wrong_device": "Dit adres hoort bij een andere UNAS.",
+      "no_permission": "Aanmelden lukt, maar het account heeft geen toegang tot UniFi Drive.",
+      "cert_changed": "De UNAS toont een ander certificaat dan bij het instellen. Bekijk de melding onder Instellingen → Reparaties."
+    },
+    "abort": {
+      "already_configured": "Deze UNAS is al ingesteld.",
+      "reauth_successful": "Aanmelding bijgewerkt.",
+      "reconfigure_successful": "Instellingen opgeslagen.",
+      "wrong_device": "Dit adres hoort bij een andere UNAS.",
+      "not_unas": "Dit apparaat is geen UniFi-NAS."
+    },
+    "flow_title": "{name}"
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opties UniFi UNAS",
+        "data": {
+          "verify_ssl": "Certificaat controleren"
+        },
+        "data_description": {
+          "verify_ssl": "Standaard uit: UniFi OS gebruikt een zelfondertekend certificaat, daarom onthoudt de integratie het certificaat dat de UNAS bij het instellen toont en accepteert daarna alleen dat. Zet dit alleen aan als de UNAS een certificaat van een vertrouwde instantie heeft."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De UNAS reageert niet of het certificaat is geweigerd. Controleer het adres en de certificaatoptie.",
+      "invalid_auth": "Gebruikersnaam of wachtwoord is onjuist.",
+      "not_unas": "Dit apparaat lijkt geen UniFi-NAS te zijn.",
+      "no_permission": "Aanmelden lukt, maar het account heeft geen toegang tot UniFi Drive.",
+      "cert_changed": "De UNAS toont een ander certificaat dan bij het instellen. Bekijk de melding onder Instellingen → Reparaties."
+    }
+  },
+  "device": {
+    "disk": {
+      "name": "{name} schijf {slot}"
+    },
+    "ssd": {
+      "name": "{name} SSD {slot}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "storage_problem": {
+        "name": "Opslagprobleem"
+      },
+      "pool_problem": {
+        "name": "Opslagpool {pool}"
+      },
+      "disk_problem": {
+        "name": "Probleem"
+      },
+      "smb": {
+        "name": "SMB"
+      },
+      "time_machine": {
+        "name": "Time Machine"
+      },
+      "nfs": {
+        "name": "NFS"
+      }
+    },
+    "button": {
+      "restart": {
+        "name": "Herstarten"
+      },
+      "shutdown": {
+        "name": "Uitschakelen"
+      },
+      "start_scrub": {
+        "name": "Gegevenscontrole starten"
+      },
+      "smart_test": {
+        "name": "Snelle SMART-test uitvoeren"
+      },
+      "smart_test_extended": {
+        "name": "Uitgebreide SMART-test uitvoeren"
+      }
+    },
+    "light": {
+      "display": {
+        "name": "Display"
+      },
+      "status_led": {
+        "name": "Status-LED"
+      }
+    },
+    "select": {
+      "fan_profile": {
+        "name": "Ventilatorprofiel",
+        "state": {
+          "quiet": "Stil",
+          "default": "Standaard",
+          "cooling": "Koelen"
+        }
+      }
+    },
+    "sensor": {
+      "storage_used": {
+        "name": "Opslag gebruikt"
+      },
+      "storage_free": {
+        "name": "Opslag vrij"
+      },
+      "storage_capacity": {
+        "name": "Opslagcapaciteit"
+      },
+      "storage_used_percent": {
+        "name": "Opslaggebruik"
+      },
+      "disks_at_risk": {
+        "name": "Schijven met risico"
+      },
+      "hottest_disk": {
+        "name": "Warmste schijf"
+      },
+      "storage_read": {
+        "name": "Opslag lezen"
+      },
+      "storage_write": {
+        "name": "Opslag schrijven"
+      },
+      "storage_status": {
+        "name": "Opslagstatus",
+        "state": {
+          "ok": "OK",
+          "degraded": "Gedegradeerd",
+          "rebuilding": "Herbouwen",
+          "initializing": "Initialiseren",
+          "error": "Fout",
+          "other": "Anders"
+        }
+      },
+      "scrub_status": {
+        "name": "Gegevenscontrole",
+        "state": {
+          "idle": "Inactief",
+          "in_progress": "Bezig",
+          "paused": "Gepauzeerd",
+          "other": "Anders"
+        }
+      },
+      "scrub_last_run": {
+        "name": "Laatste gegevenscontrole"
+      },
+      "cpu_load": {
+        "name": "CPU-belasting"
+      },
+      "cpu_temperature": {
+        "name": "CPU-temperatuur"
+      },
+      "memory_used": {
+        "name": "Geheugengebruik"
+      },
+      "started": {
+        "name": "Gestart"
+      },
+      "network_receive": {
+        "name": "Netwerk ontvangen"
+      },
+      "network_transmit": {
+        "name": "Netwerk verzenden"
+      },
+      "link_speed": {
+        "name": "Verbindingssnelheid"
+      },
+      "drive_version": {
+        "name": "UniFi Drive-versie"
+      },
+      "drive_usage": {
+        "name": "{drive} gebruikt"
+      },
+      "temperature": {
+        "name": "Temperatuur"
+      },
+      "power_on_hours": {
+        "name": "Bedrijfsuren"
+      },
+      "bad_sectors": {
+        "name": "Slechte sectoren"
+      },
+      "uncorrectable_sectors": {
+        "name": "Niet-corrigeerbare sectoren"
+      },
+      "health_score": {
+        "name": "Gezondheid",
+        "state": {
+          "good": "Goed",
+          "check": "Controleren"
+        }
+      },
+      "disk_read": {
+        "name": "Leessnelheid"
+      },
+      "disk_write": {
+        "name": "Schrijfsnelheid"
+      }
+    },
+    "time": {
+      "night_mode_start": {
+        "name": "Start nachtmodus"
+      },
+      "night_mode_end": {
+        "name": "Einde nachtmodus"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "UniFi OS"
+      },
+      "drive_app": {
+        "name": "UniFi Drive"
+      }
+    }
+  },
+  "exceptions": {
+    "unreachable": {
+      "message": "UNAS niet bereikbaar: {error}"
+    },
+    "auth_failed": {
+      "message": "De UNAS heeft de aanmelding geweigerd."
+    },
+    "command_failed": {
+      "message": "De UNAS heeft de opdracht niet geaccepteerd: {error}"
+    },
+    "no_pool": {
+      "message": "De UNAS heeft geen opslagpool."
+    },
+    "disk_missing": {
+      "message": "Deze schijf is niet meer geplaatst."
+    },
+    "no_permission": {
+      "message": "Het account heeft hiervoor niet de juiste rechten. Herstarten, uitschakelen, updates en de instellingen van display, status-LED en nachtmodus vereisen beheerdersrechten in UniFi OS."
+    },
+    "cert_changed": {
+      "message": "De UNAS toont een ander certificaat dan bij het instellen. Bekijk de reparatiemelding."
+    }
+  },
+  "issues": {
+    "cert_changed": {
+      "title": "{name}: certificaat gewijzigd",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Nieuw certificaat van {name} accepteren?",
+            "description": "De UNAS toont nu een ander certificaat dan het certificaat dat bij het instellen is onthouden, daarom stuurt de integratie de aanmeldgegevens niet meer.\n\nOnthouden: `{old}`\nNu: `{new}`\n\nDit is normaal na een fabrieksreset, een herinstallatie van UniFi OS of een nieuw certificaat. Heb je niets veranderd, accepteer dan niet: misschien antwoordt er een ander apparaat op dit adres. Je kunt de vingerafdruk vergelijken met het certificaat dat je browser voor de UNAS toont."
+          }
+        },
+        "abort": {
+          "entry_removed": "De UNAS is niet meer ingesteld.",
+          "cannot_connect": "De UNAS reageert niet. Probeer het opnieuw zodra hij bereikbaar is."
+        }
+      }
+    },
+    "pool_damaged": {
+      "title": "{name}: opslagpool {pool} is beschadigd",
+      "description": "Opslagpool {pool} ({raid}) op {name} heeft zijn bescherming verloren: hij kan nu de uitval van {current} in plaats van {expected} schijven opvangen. Waarschijnlijk is een schijf uitgevallen of verwijderd.\n\nOpen UniFi Drive, controleer de pool onder Opslag en vervang de defecte schijf. Zolang de RAID niet is herbouwd, kan het uitvallen van nog een schijf gegevensverlies betekenen, dus houd een back-up bij de hand.\n\nDeze melding verdwijnt vanzelf zodra de pool weer gezond is."
+    },
+    "pool_damaged_disks": {
+      "title": "{name}: opslagpool {pool} is beschadigd",
+      "description": "Opslagpool {pool} ({raid}) op {name} heeft zijn bescherming verloren: hij kan nu de uitval van {current} in plaats van {expected} schijven opvangen.\n\nBetrokken schijven (sleuf en status in UniFi Drive): {disks}\n\nOpen UniFi Drive, controleer de pool onder Opslag en vervang de defecte schijf. Zolang de RAID niet is herbouwd, kan het uitvallen van nog een schijf gegevensverlies betekenen, dus houd een back-up bij de hand.\n\nDeze melding verdwijnt vanzelf zodra de pool weer gezond is."
+    }
+  }
+}
