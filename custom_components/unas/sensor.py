@@ -1,4 +1,4 @@
-"""Sensoren: Speicher, System, Netzwerk, je Festplatte und je Drive-Laufwerk."""
+"""Sensors: storage, system, network, per disk and per Drive drive."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ PARALLEL_UPDATES = 0
 
 POOL_STATES = ["ok", "degraded", "rebuilding", "initializing", "error", "other"]
 SCRUB_STATES = ["idle", "in_progress", "paused", "other"]
-# Zustandswert von Drive: 5 = gesund; was 1–4 genau heißt, verrät Drive nicht, darunter ist also „prüfen“
+# Drive health score: 5 = healthy; Drive does not say what 1 to 4 mean, so anything below is "check"
 HEALTH_STATES = ["good", "check"]
 HEALTH_SCORE_MAX = 5
 
@@ -50,7 +50,7 @@ def disk_health(disk: Disk) -> str | None:
 
 
 def pool_state(status: str) -> str:
-    """Drive-Zustände („fullyOperational“, „degraded…“) auf wenige feste Werte abbilden."""
+    """Map Drive states ("fullyOperational", "degraded…") to a few fixed values."""
     s = status.lower()
     if s in ("fullyoperational", "healthy", "optimal"):
         return "ok"
@@ -118,7 +118,7 @@ class DiskSensorDescription(SensorEntityDescription):
 SENSORS: tuple[UnasSensorDescription, ...] = (
     UnasSensorDescription(
         key="storage_used",
-        value_fn=lambda d: sum(p.used for p in d.pools.values()) or None,
+        value_fn=lambda d: sum(p.used for p in d.pools.values()) if d.pools else None,
         device_class=SensorDeviceClass.DATA_SIZE,
         native_unit_of_measurement=UnitOfInformation.BYTES,
         suggested_unit_of_measurement=UnitOfInformation.GIGABYTES,
@@ -127,7 +127,7 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
     ),
     UnasSensorDescription(
         key="storage_free",
-        value_fn=lambda d: sum(max(p.capacity - p.used, 0) for p in d.pools.values()) or None,
+        value_fn=lambda d: sum(max(p.capacity - p.used, 0) for p in d.pools.values()) if d.pools else None,
         device_class=SensorDeviceClass.DATA_SIZE,
         native_unit_of_measurement=UnitOfInformation.BYTES,
         suggested_unit_of_measurement=UnitOfInformation.GIGABYTES,
@@ -136,7 +136,7 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
     ),
     UnasSensorDescription(
         key="storage_capacity",
-        value_fn=lambda d: sum(p.capacity for p in d.pools.values()) or None,
+        value_fn=lambda d: sum(p.capacity for p in d.pools.values()) if d.pools else None,
         entity_category=EntityCategory.DIAGNOSTIC,
         device_class=SensorDeviceClass.DATA_SIZE,
         native_unit_of_measurement=UnitOfInformation.BYTES,
@@ -291,7 +291,7 @@ DISK_SENSORS: tuple[DiskSensorDescription, ...] = (
         value_fn=lambda d: d.uncorrectable_sectors,
     ),
     DiskSensorDescription(
-        # Schlüssel bleibt health_score (unique_id), angezeigt wird „Gut“/„Prüfen“ statt der nackten Zahl
+        # Key stays health_score (unique_id); shown is "Good"/"Check" instead of the bare number
         key="health_score",
         device_class=SensorDeviceClass.ENUM,
         options=HEALTH_STATES,
@@ -373,7 +373,7 @@ class UnasDiskSensor(UnasDiskEntity, SensorEntity):
 
 
 class DriveUsageSensor(UnasEntity, SensorEntity):
-    """Belegung eines Drive-Laufwerks (geteilt oder persönlich), z. B. „TimeMachine belegt“."""
+    """Usage of a Drive drive (shared or personal), e.g. "TimeMachine used"."""
 
     _attr_device_class = SensorDeviceClass.DATA_SIZE
     _attr_native_unit_of_measurement = UnitOfInformation.BYTES
@@ -404,7 +404,7 @@ class DriveUsageSensor(UnasEntity, SensorEntity):
             return {}
         return {
             "type": drive.type,
-            # Kontingent in Bytes, None = ohne Begrenzung
+            # Quota in bytes, None = unlimited
             "quota": drive.quota,
             "members": drive.members,
             "snapshots": drive.snapshot_enabled,

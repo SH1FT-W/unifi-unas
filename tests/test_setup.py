@@ -101,6 +101,24 @@ async def test_degraded_pool_and_disk(
     assert problem.state == STATE_ON and problem.attributes["risk_reasons"] == ["badSector"]
 
 
+async def test_full_pool_shows_zero_free(
+    hass: HomeAssistant, setup: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A completely full pool has 0 bytes free, not an unknown value (an automation on "free" must still fire)."""
+    storage = copy.deepcopy(fixture("storage"))
+    storage["pools"][0]["usage"] = storage["pools"][0]["capacity"]
+    mock_unas(aioclient_mock, storage=storage)
+    await _tick(hass, setup)
+    assert float(hass.states.get("sensor.unas_2_storage_free").state) == 0
+    assert float(hass.states.get("sensor.unas_2_storage_usage").state) == 100
+
+    # Without any pool (e.g. while Drive starts up) the storage values stay unknown
+    mock_unas(aioclient_mock, storage={"pools": [], "disks": fixture("storage")["disks"]})
+    await _tick(hass, setup)
+    for key in ("used", "free", "capacity"):
+        assert hass.states.get(f"sensor.unas_2_storage_{key}").state == "unknown"
+
+
 async def test_unreachable_and_back(
     hass: HomeAssistant, setup: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
