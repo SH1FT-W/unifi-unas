@@ -306,3 +306,38 @@ async def test_slow_round_failure_keeps_last_values(hass: HomeAssistant, aioclie
     assert hass.states.get("update.unas_2_unifi_os").state == STATE_ON
     assert hass.states.get("light.unas_2_display").state == STATE_ON
     assert hass.states.get("sensor.unas_2_storage_read").state == read_before != "unknown"
+
+
+# --- Link speed -----------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("label", "expected"),
+    [("FE", 100), ("GbE", 1000), ("2.5 GbE", 2500), ("10 GbE", 10000), ("100 Mbps", 100)],
+)
+async def test_link_speed_in_mbps(hass: HomeAssistant, unas: AiohttpClientMocker, label: str, expected: int) -> None:
+    """UniFi reports the link as a label ("FE" is Fast Ethernet); the state keeps it, the attribute gives Mbit/s."""
+    info = fixture("device_info")
+    info["networkInterfaces"][0]["linkSpeed"] = label
+    mock_unas(unas, device_info=info)
+    await _setup(hass)
+    state = hass.states.get("sensor.unas_2_link_speed")
+    assert state is not None
+    assert state.state == label
+    assert "unit_of_measurement" not in state.attributes
+    assert state.attributes["speed_mbps"] == expected
+    assert state.attributes["max_speed"] == 2500
+
+
+async def test_link_speed_unknown_label(hass: HomeAssistant, unas: AiohttpClientMocker) -> None:
+    """A label the integration cannot read stays the state, without a speed in Mbit/s."""
+    info = fixture("device_info")
+    info["networkInterfaces"][0]["linkSpeed"] = "SFP+"
+    info["networkInterfaces"][0]["maxSpeed"] = ""
+    mock_unas(unas, device_info=info)
+    await _setup(hass)
+    state = hass.states.get("sensor.unas_2_link_speed")
+    assert state is not None
+    assert state.state == "SFP+"
+    assert state.attributes["speed_mbps"] is None
+    assert "max_speed" not in state.attributes

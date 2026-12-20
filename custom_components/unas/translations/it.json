@@ -30,6 +30,10 @@
           "host": "Host",
           "username": "Nome utente",
           "password": "Password"
+        },
+        "data_description": {
+          "host": "Indirizzo IP o nome host dell'UNAS.",
+          "username": "Account UniFi OS locale con accesso a UniFi Drive."
         }
       },
       "zeroconf_confirm": {
@@ -41,6 +45,7 @@
           "verify_ssl": "Verifica certificato"
         },
         "data_description": {
+          "username": "Account UniFi OS locale con accesso a UniFi Drive.",
           "verify_ssl": "Disattivato per impostazione predefinita: UniFi OS usa un certificato autofirmato, quindi l'integrazione memorizza il certificato mostrato dall'UNAS durante la configurazione e in seguito accetta solo quello. Attivalo solo se l'UNAS ha un certificato di un'autorità attendibile."
         }
       }

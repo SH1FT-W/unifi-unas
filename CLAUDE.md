@@ -32,6 +32,8 @@ Pfade und Formate stehen in `api.py`. Was dort nicht steht:
   Installation selbst noch ungeprüft.
 - Erkennung umbenannter UNAS per DHCP-Matcher (Ubiquiti-OUIs ohne Hostname; Rückwärts-DNS der UNAS ist ihre
   `…id.ui.direct`-Adresse): HA lädt eine Custom-Integration ohne Eintrag nur über solche Matcher.
+- `device-info.networkInterfaces[].linkSpeed`/`maxSpeed` sind Kürzel, keine Zahlen: „FE“ (100 Mbit/s), „GbE“, „2.5 GbE“
+  (Test-UNAS), „10 GbE“; Zustand bleibt das Kürzel, `link_mbps()` → Attribut `speed_mbps` (Unbekanntes → None).
 - Alle ~220 Drive-Pfade: im Bundle `/app-assets/drive/index.<hash>.js` (nur angemeldet), Muster
   `name:(0,x.fO)("/pfad")` (fO = v2, `_$` = v1). Weitere Kandidaten: snapshots, remote-backup/tasks, systems/logs.
 

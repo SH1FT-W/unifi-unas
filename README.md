@@ -32,7 +32,7 @@ Ubiquiti offers no public API for UniFi Drive, so a Drive update can change what
 
 Without admin rights these buttons and the display, LED and night mode controls say the account lacks the rights; everything else keeps working.
 
-**New in 26.11:** a problem sensor per storage pool with a repair notice while a RAID is damaged, and an extended SMART test per disk. Every change is in the [changelog](CHANGELOG.md).
+**New in 26.12:** French, Dutch, Spanish and Italian, drives that follow a rename in UniFi Drive, data scrubbing over all pools and the link speed in Mbit/s as an attribute. Every change is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
@@ -83,7 +83,7 @@ IDs for a UNAS named "UNAS 2". Names are in English, German, French, Dutch, Span
 | `sensor.unas_2_disks_at_risk`, `_hottest_disk` | Count and temperature |
 | `sensor.unas_2_data_scrubbing`, `_last_data_scrubbing` | State and last run of the scrub over all pools, per pool as attribute `pools` |
 | `sensor.unas_2_cpu_load`, `_cpu_temperature`, `_memory_usage`, `_started` | System |
-| `sensor.unas_2_network_receive`, `_network_transmit`, `_link_speed` | Network, so a port stuck at 1 GbE stands out |
+| `sensor.unas_2_network_receive`, `_network_transmit`, `_link_speed` | Network. The link speed shows UniFi's name (FE, GbE, 2.5 GbE), the attribute `speed_mbps` the same in Mbit/s and `max_speed` the port's top speed. FE means only 100 Mbit/s: check the cable and the switch port |
 | `binary_sensor.unas_2_smb`, `_time_machine`, `_nfs` | Services |
 | `light.unas_2_display`, `light.unas_2_status_led` | Display with brightness, status LED on or off |
 | `time.unas_2_night_mode_start`, `_night_mode_end` | Night mode, as in UniFi OS |
@@ -124,6 +124,26 @@ actions:
   - action: notify.mobile_app_phone
     data:
       message: "UNAS storage is above 85 %."
+```
+
+</details>
+
+<details>
+<summary>Warn when the network port falls back to a slower speed</summary>
+
+A link of 100 Mbit/s usually means a bad cable or switch port.
+
+```yaml
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.unas_2_link_speed
+    attribute: speed_mbps
+    below: 1000
+    for: "00:05:00"
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: "UNAS network link is down to {{ trigger.to_state.attributes.speed_mbps }} Mbit/s."
 ```
 
 </details>

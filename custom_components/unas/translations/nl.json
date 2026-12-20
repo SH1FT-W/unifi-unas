@@ -30,6 +30,10 @@
           "host": "Host",
           "username": "Gebruikersnaam",
           "password": "Wachtwoord"
+        },
+        "data_description": {
+          "host": "IP-adres of hostnaam van de UNAS.",
+          "username": "Lokaal UniFi OS-account met toegang tot UniFi Drive."
         }
       },
       "zeroconf_confirm": {
@@ -41,6 +45,7 @@
           "verify_ssl": "Certificaat controleren"
         },
         "data_description": {
+          "username": "Lokaal UniFi OS-account met toegang tot UniFi Drive.",
           "verify_ssl": "Standaard uit: UniFi OS gebruikt een zelfondertekend certificaat, daarom onthoudt de integratie het certificaat dat de UNAS bij het instellen toont en accepteert daarna alleen dat. Zet dit alleen aan als de UNAS een certificaat van een vertrouwde instantie heeft."
         }
       }

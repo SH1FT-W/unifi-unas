@@ -29,7 +29,7 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
-from .api import Disk, Pool, UnasData
+from .api import Disk, Pool, UnasData, link_mbps
 from .const import DOMAIN
 from .coordinator import UnasConfigEntry, UnasCoordinator
 from .entity import UnasDiskEntity, UnasEntity, disk_keys, disks_for, entry_key, track_new_items
@@ -52,6 +52,14 @@ HEALTH_SCORE_MAX = 5
 
 def _health_attributes(disk: Disk) -> dict[str, Any]:
     return {"score": f"{disk.health_score} / {HEALTH_SCORE_MAX}"} if disk.health_score is not None else {}
+
+
+def _link_attributes(data: UnasData) -> dict[str, Any]:
+    """The state keeps UniFi's label ("FE", "GbE"); the speed and the port's top speed in Mbit/s go here."""
+    attributes: dict[str, Any] = {"speed_mbps": link_mbps(data.system.link_speed)}
+    if (max_speed := link_mbps(data.system.max_link_speed)) is not None:
+        attributes["max_speed"] = max_speed
+    return attributes
 
 
 def disk_health(disk: Disk) -> str | None:
@@ -290,6 +298,7 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
         key="link_speed",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.system.link_speed or None,
+        attributes_fn=_link_attributes,
     ),
     UnasSensorDescription(
         key="drive_version",

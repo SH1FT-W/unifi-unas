@@ -30,6 +30,10 @@
           "host": "Adresse",
           "username": "Benutzername",
           "password": "Passwort"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname der UNAS.",
+          "username": "Lokales UniFi-OS-Konto mit Zugriff auf UniFi Drive."
         }
       },
       "zeroconf_confirm": {
@@ -41,6 +45,7 @@
           "verify_ssl": "Zertifikat prüfen"
         },
         "data_description": {
+          "username": "Lokales UniFi-OS-Konto mit Zugriff auf UniFi Drive.",
           "verify_ssl": "Standardmäßig aus: UniFi OS nutzt ein selbstsigniertes Zertifikat, deshalb merkt sich die Integration das Zertifikat, das die UNAS bei der Einrichtung zeigt, und nimmt danach nur noch dieses an. Nur einschalten, wenn die UNAS ein Zertifikat einer vertrauenswürdigen Stelle hat."
         }
       }

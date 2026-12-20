@@ -16,6 +16,7 @@ from datetime import datetime
 import hashlib
 from json import loads as json_loads
 import logging
+import re
 import ssl
 import time
 from typing import Any
@@ -216,6 +217,22 @@ def _num(value: Any) -> float | None:
 
 def _int(value: Any) -> int | None:
     return int(value) if isinstance(value, int | float) and not isinstance(value, bool) else None
+
+
+# UniFi labels a port speed instead of giving a number: "FE" (Fast Ethernet), "GbE", "2.5 GbE", "10 GbE"
+_LINK_LABEL = re.compile(r"(\d+(?:[.,]\d+)?)?\s*([gm])(?:be|e|bps|bit/s|b/s)?")
+
+
+def link_mbps(label: str) -> int | None:
+    """Port speed label from UniFi in Mbit/s; None for a label that names no speed."""
+    text = label.strip().lower()
+    if text in ("fe", "fast ethernet"):
+        return 100
+    match = _LINK_LABEL.fullmatch(text)
+    if not match:
+        return None
+    number = float(match.group(1).replace(",", ".")) if match.group(1) else 1.0
+    return round(number * (1000 if match.group(2) == "g" else 1))
 
 
 def parse_disk(raw: dict[str, Any]) -> Disk:

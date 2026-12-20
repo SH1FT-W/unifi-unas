@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **New:** "Link speed" has the attribute `speed_mbps` with the speed in Mbit/s ("FE", Fast Ethernet, is 100, "GbE" 1000, "2.5 GbE" 2500) and `max_speed` with the top speed of the port. The state stays UniFi's short name as before. FE means the UNAS runs at only 100 Mbit/s, usually a cable or switch port problem; the README has an example that warns when the port falls back to a slower speed.
+- **Changed:** Reconfigure and the setup of a discovered UNAS explain the address and the account fields, as the first setup does.
+
 ## 26.12.3 – 20.12.2026
 
 - **New:** French, Dutch, Spanish and Italian.
