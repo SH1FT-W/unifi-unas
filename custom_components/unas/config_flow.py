@@ -26,9 +26,20 @@ _PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.Text
 _VERIFY_SSL = vol.Optional(CONF_VERIFY_SSL, default=False)
 
 
+def clean_host(value: str) -> str:
+    """Host from what the user typed: also an address copied from the browser ("https://unas.local/drive/") or with
+    stray spaces, which would otherwise end in "does not answer"."""
+    host = value.strip()
+    if "://" in host:
+        host = host.split("://", 1)[1]
+    return host.split("/", 1)[0].strip()
+
+
 def _split(user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """Split a form input into credentials (entry.data) and options (entry.options)."""
     data = dict(user_input)
+    if CONF_HOST in data:
+        data[CONF_HOST] = clean_host(str(data[CONF_HOST]))
     verify = bool(data.pop(CONF_VERIFY_SSL, False))
     return data, {CONF_VERIFY_SSL: verify}
 
@@ -172,7 +183,7 @@ class UnasConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            data = {**entry.data, **user_input}
+            data = {**entry.data, **user_input, CONF_HOST: clean_host(user_input[CONF_HOST])}
             # New address or a UNAS set up anew: remember the certificate again
             data.pop(CONF_FINGERPRINT, None)
             error, mac, _name = await validate(self.hass, data, verify_ssl=verify_ssl_option(entry))

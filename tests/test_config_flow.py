@@ -59,6 +59,16 @@ async def test_user_flow(hass: HomeAssistant, unas: AiohttpClientMocker) -> None
 
 
 @pytest.mark.parametrize(
+    "host", [f"https://{HOST}/drive", f" {HOST} ", f"{HOST}/", f"https://{HOST}", f"http://{HOST}/drive/settings"]
+)
+async def test_user_flow_accepts_pasted_address(hass: HomeAssistant, unas: AiohttpClientMocker, host: str) -> None:
+    """The address copied from the browser (with https:// and a path) or with stray spaces works as well."""
+    result = await hass.config_entries.flow.async_configure(await _start(hass), {**ENTRY_DATA, "host": host})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["host"] == HOST
+
+
+@pytest.mark.parametrize(
     ("login_status", "error"),
     [(403, "invalid_auth"), (500, "cannot_connect")],
 )
@@ -149,8 +159,11 @@ async def test_reconfigure(
     mock_unas(aioclient_mock)
     # Neu aufgesetzte UNAS: das Zertifikat wird beim Neu konfigurieren neu gemerkt
     read_fingerprint.return_value = "cd" * 32
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {**ENTRY_DATA, "password": "neu"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**ENTRY_DATA, "host": f"https://{HOST}/drive", "password": "neu"}
+    )
     assert result["reason"] == "reconfigure_successful"
+    assert setup.data["host"] == HOST
     assert setup.data["password"] == "neu"
     assert setup.data["fingerprint"] == "cd" * 32
     await hass.async_block_till_done()  # Neuladen abwarten, dann sauber entladen
