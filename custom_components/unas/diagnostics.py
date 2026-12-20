@@ -1,4 +1,4 @@
-"""Diagnose-Download: alle abgefragten Werte, ohne Adresse, Zugang, MAC und Seriennummern."""
+"""Diagnostics download: all polled values, without address, credentials, MAC, serial numbers and names."""
 
 from __future__ import annotations
 
@@ -11,7 +11,8 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import UnasConfigEntry
 
-TO_REDACT = {CONF_HOST, CONF_USERNAME, CONF_PASSWORD, "mac", "ip", "serial"}
+# "name": personal drives are named after their user, the UNAS after whatever its owner chose
+TO_REDACT = {CONF_HOST, CONF_USERNAME, CONF_PASSWORD, "mac", "ip", "serial", "name"}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: UnasConfigEntry) -> dict[str, Any]:

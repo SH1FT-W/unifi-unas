@@ -30,7 +30,7 @@ Ubiquiti offers no public API for UniFi Drive, so a Drive update can change what
 | Display, status LED and night mode | shown | ✓ |
 | Restart, shut down, install updates | | ✓ |
 
-Without admin rights these buttons say the account lacks the rights; everything else keeps working.
+Without admin rights these buttons and the display, LED and night mode controls say the account lacks the rights; everything else keeps working.
 
 **New in 26.11:** a problem sensor per storage pool with a repair notice while a RAID is damaged, and an extended SMART test per disk. Every change is in the [changelog](CHANGELOG.md).
 
@@ -133,7 +133,7 @@ actions:
 
 - **The password only goes to your UNAS.** UniFi OS uses a self-signed certificate, so the integration remembers the one the UNAS shows at setup and talks to nothing else. If it changes, **Settings > Repairs** shows the old and the new fingerprint. Accept it after a factory reset, a reinstall or a renewed certificate; if you changed nothing, do not.
 - **The only internet access** is the product picture of your model from Ubiquiti's public device catalog, at most once a week.
-- **Diagnostics leave out** address, credentials, MAC address and serial numbers.
+- **Diagnostics leave out** address, credentials, MAC address, serial numbers and names (of the UNAS and its drives, personal drives carry the name of their user).
 
 ## Good to know
 

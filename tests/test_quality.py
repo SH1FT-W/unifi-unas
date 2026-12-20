@@ -22,7 +22,10 @@ async def test_diagnostics_redacted(hass: HomeAssistant, setup: MockConfigEntry)
     assert data["data"]["system"]["mac"] == "**REDACTED**"
     assert data["data"]["disks"]["1"]["serial"] == "**REDACTED**"
     assert data["data"]["disks"]["1"]["temperature"] == 47
-    for secret in (HOST, "geheim", "SERIAL1", "aa:bb:cc"):
+    # Personal drives are named after their user; the UNAS name is chosen by its owner
+    assert {d["name"] for d in data["data"]["drives"].values()} == {"**REDACTED**"}
+    assert data["data"]["system"]["name"] == "**REDACTED**"
+    for secret in (HOST, "geheim", "SERIAL1", "aa:bb:cc", "TimeMachine"):
         assert secret not in text
 
 
