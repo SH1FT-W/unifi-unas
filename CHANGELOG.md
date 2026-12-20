@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.2 – 20.12.2026
+
 - **Fixed:** A completely full storage showed "Storage free" (and an empty one "Storage used") as unknown instead of 0, so an automation on the free space could not fire. Unknown now only means that the UNAS reported no storage pool.
 - **Changed:** Setup and Reconfigure also accept the address as copied from the browser (for example `https://unas.local/drive`) or with stray spaces; before, this ended in "The UNAS does not answer".
 - **Changed:** Diagnostics also leave out the names of the UNAS and its drives, as personal drives carry the name of their user.
