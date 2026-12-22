@@ -12,14 +12,16 @@
 <meta property="og:title" content="UniFi UNAS for Home Assistant">
 <meta property="og:description" content="Your UniFi NAS in Home Assistant. Storage, disks and health, local, no cloud.">
 <meta property="og:image" content="https://sh1ft-w.github.io/unifi-unas/images/readme-title-social.png">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo-128.png">
 <!-- Shared SH1FT-W design, version 2 (tokens, Archivo, navigation, light/dark, DE/EN, the lanes) -->
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-italic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
 <link rel="stylesheet" href="https://sh1ft-w.github.io/theme/v2/theme.css">
 <script src="https://sh1ft-w.github.io/theme/v2/theme.js"></script>
 <style>
 /* UNAS-Palette: kühles Weiß bei Tag, tiefes Nachtblau bei Nacht, ein Akzent in UniFi-Blau */
 :root {
-  --accent: #006FFF; --accent-ink: #0058D6; --on-accent: #ffffff;
+  --accent: #006FFF; --accent-ink: #0058D6; --on-accent: #ffffff; --fill: #006CF9;
   --orange: #006FFF; --orange-ink: #0058D6; --orange-tint: rgba(0,111,255,0.10); --orange-glow: rgba(0,111,255,0.34);
   --font: "Archivo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --display: "Archivo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -33,7 +35,7 @@
   --radius: 26px; --radius-lg: 36px;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --accent: #2F8BFF; --accent-ink: #6AAEFF; --on-accent: #ffffff;
+  --accent: #2F8BFF; --accent-ink: #6AAEFF; --on-accent: #ffffff; --fill: #006DF7;
   --orange: #2F8BFF; --orange-ink: #6AAEFF; --orange-tint: rgba(47,139,255,0.16); --orange-glow: rgba(47,139,255,0.32);
   --bg: #060B14; --bg-2: #0B1422; --card: #111C2D; --card-2: #172438;
   --ink: #EAF1FB; --ink-2: rgba(220,230,245,0.84); --ink-3: rgba(220,230,245,0.54);
@@ -42,7 +44,7 @@
   --shadow: 0 14px 34px -16px rgba(0,0,0,0.6); --shadow-lg: 0 48px 100px -36px rgba(0,0,0,0.85);
 } }
 :root[data-theme="dark"] {
-  --accent: #2F8BFF; --accent-ink: #6AAEFF; --on-accent: #ffffff;
+  --accent: #2F8BFF; --accent-ink: #6AAEFF; --on-accent: #ffffff; --fill: #006DF7;
   --orange: #2F8BFF; --orange-ink: #6AAEFF; --orange-tint: rgba(47,139,255,0.16); --orange-glow: rgba(47,139,255,0.32);
   --bg: #060B14; --bg-2: #0B1422; --card: #111C2D; --card-2: #172438;
   --ink: #EAF1FB; --ink-2: rgba(220,230,245,0.84); --ink-3: rgba(220,230,245,0.54);
@@ -65,7 +67,7 @@ code, .k { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 /* Knöpfe */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 999px;
-  font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; background: var(--orange); color: var(--on-accent); border: 0; cursor: pointer;
+  font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; background: var(--fill); color: var(--on-accent); border: 0; cursor: pointer;
   box-shadow: 0 12px 28px -12px var(--orange-glow); transition: transform .2s ease, filter .2s ease;
 }
 .btn:hover { text-decoration: none; filter: brightness(1.06); transform: translateY(-1px); }
@@ -160,8 +162,8 @@ section.tint { background: var(--bg-2); }
 .disk b { display: block; font-weight: 600; font-size: 15px; }
 .disk > div > span { font-size: 13px; color: var(--ink-3); font-family: var(--mono); }
 .st { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; }
-.st.good { background: rgba(46,160,90,0.14); color: #1f8a4c; }
-.st.check { background: rgba(230,140,0,0.16); color: #b26a00; }
+.st.good { background: rgba(46,160,90,0.14); color: #1b7943; }
+.st.check { background: rgba(230,140,0,0.16); color: #9a5b00; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .st.good { color: #5fe39a; } :root:not([data-theme="light"]) .st.check { color: #ffb84d; } }
 :root[data-theme="dark"] .st.good { color: #5fe39a; } :root[data-theme="dark"] .st.check { color: #ffb84d; }
 .ill-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
@@ -302,7 +304,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
 
 <div class="navwrap">
   <nav class="nav" aria-label="Site">
-    <a class="brand" href="#top"><img src="logo.png" alt="">UniFi UNAS</a>
+    <a class="brand" href="#top"><img src="logo-128.png" alt="" width="28" height="28">UniFi UNAS</a>
     <div class="nav-links">
       <a href="#new"><span class="en">New</span><span class="de">Neu</span></a>
       <a href="#features"><span class="en">Features</span><span class="de">Funktionen</span></a>
@@ -323,7 +325,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
 <section class="hero" id="top">
   <div class="wrap cols">
     <div>
-      <img class="mark" src="logo.png" alt="" width="64" height="64">
+      <img class="mark" src="logo-128.png" alt="" width="64" height="64">
       <h1><span class="en">Your NAS, in plain sight.</span><span class="de">Dein NAS, immer im Blick.</span></h1>
       <p class="lead reveal d2"><span class="en">UniFi UNAS talks to UniFi OS and UniFi Drive the way their web interface does: <strong>storage, every disk with its health, drives, system values, the fan profile, data scrubbing and updates</strong>. Local, no cloud, nothing installed on the NAS.</span><span class="de">UniFi UNAS spricht mit UniFi OS und UniFi Drive wie deren Weboberfläche: <strong>Speicher, jede Festplatte mit ihrem Zustand, Laufwerke, Systemwerte, Lüfterprofil, Datenprüfung und Updates</strong>. Lokal, ohne Cloud, nichts auf dem NAS installiert.</span></p>
       <div class="cta reveal d3">
@@ -374,10 +376,10 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
   <div class="wrap">
     <div class="head center reveal">
       <p class="eyebrow"><span class="en">New in 26.12</span><span class="de">Neu in 26.12</span></p>
-      <h2><span class="en">More languages,<br>drives that keep up.</span><span class="de">Mehr Sprachen,<br>Laufwerke, die mitziehen.</span></h2>
+      <h2><span class="en">Fewer hurdles,<br>drives that keep up.</span><span class="de">Weniger Hürden,<br>Laufwerke, die mitziehen.</span></h2>
     </div>
     <div class="bento">
-      <div class="b s4 reveal"><span class="tag">26.12.3</span><h3><span class="en">Four more languages</span><span class="de">Vier Sprachen mehr</span></h3><p><span class="en">French, Dutch, Spanish and Italian, next to English and German.</span><span class="de">Französisch, Niederländisch, Spanisch und Italienisch, neben Englisch und Deutsch.</span></p></div>
+      <div class="b s4 reveal"><span class="tag">26.12</span><h3><span class="en">Models without a function</span><span class="de">Modelle ohne eine Funktion</span></h3><p><span class="en">A UNAS that lacks a function, for example the fan control, can be set up too. Only the entities of that function are left out. Now also in French, Dutch, Spanish and Italian.</span><span class="de">Auch ein UNAS, dem eine Funktion fehlt, etwa die Lüftersteuerung, lässt sich einrichten. Nur die Entitäten dieser Funktion fehlen dann. Jetzt auch auf Französisch, Niederländisch, Spanisch und Italienisch.</span></p></div>
       <div class="b s4 reveal d1"><span class="tag">26.12.3</span><h3><span class="en">Drives keep up</span><span class="de">Laufwerke ziehen mit</span></h3><p><span class="en">A renamed drive takes its new name, the sensor of a deleted drive goes away after an hour. Data scrubbing covers all pools.</span><span class="de">Ein umbenanntes Laufwerk bekommt seinen neuen Namen, der Sensor eines gelöschten Laufwerks verschwindet nach einer Stunde. Die Datenprüfung deckt alle Pools ab.</span></p></div>
       <div class="b s4 reveal d2"><span class="tag">26.12.4</span><h3><span class="en">Link speed in Mbit/s</span><span class="de">Verbindung in Mbit/s</span></h3><p><span class="en">Next to UniFi's short names like FE or GbE, so an automation can warn when the port falls back to 100 Mbit/s.</span><span class="de">Neben UniFis Kürzeln wie FE oder GbE, damit eine Automation warnen kann, wenn der Port auf 100 Mbit/s zurückfällt.</span></p></div>
     </div>
@@ -411,7 +413,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
     </div>
     <div class="reveal">
       <table class="tbl core">
-        <thead><tr><th></th><th><span class="en">Local Drive user</span><span class="de">Lokaler Drive-Benutzer</span></th><th><span class="en">With UniFi OS admin</span><span class="de">Mit UniFi-OS-Admin</span></th></tr></thead>
+        <thead><tr><th><span class="en">Feature</span><span class="de">Funktion</span></th><th><span class="en">Local Drive user</span><span class="de">Lokaler Drive-Benutzer</span></th><th><span class="en">With UniFi OS admin</span><span class="de">Mit UniFi-OS-Admin</span></th></tr></thead>
         <tbody>
           <tr><td><span class="en">Storage, pools, disks and health</span><span class="de">Speicher, Pools, Platten und Zustand</span></td><td>&check;</td><td>&check;</td></tr>
           <tr><td><span class="en">Usage per drive, system and network values</span><span class="de">Belegung je Laufwerk, System- und Netzwerkwerte</span></td><td>&check;</td><td>&check;</td></tr>
@@ -562,7 +564,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
 
 <footer>
   <div class="wrap">
-    <span class="brand"><img src="logo.png" alt="">UniFi UNAS</span>
+    <span class="brand"><img src="logo-128.png" alt="" width="28" height="28">UniFi UNAS</span>
     <nav>
       <a href="https://github.com/SH1FT-W/unifi-unas#readme">README</a>
       <a href="https://github.com/SH1FT-W/unifi-unas/blob/main/CHANGELOG.md">Changelog</a>
@@ -596,7 +598,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
     function show(v) { if (v && el) el.textContent = 'Version ' + v; }
     fetch('https://raw.githubusercontent.com/SH1FT-W/unifi-unas/main/custom_components/unas/manifest.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.version) show(String(j.version)); else throw 0; })
+      .then(function (j) { if (j && /^\d+\.\d+\.\d+$/.test(j.version)) show(String(j.version)); else throw 0; })
       .catch(function () {
         fetch('https://api.github.com/repos/SH1FT-W/unifi-unas/releases/latest')
           .then(function (r) { return r.ok ? r.json() : null; })

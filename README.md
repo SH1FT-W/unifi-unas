@@ -32,7 +32,7 @@ Ubiquiti offers no public API for UniFi Drive, so a Drive update can change what
 
 Without admin rights these buttons and the display, LED and night mode controls say the account lacks the rights; everything else keeps working.
 
-**New in 26.12:** French, Dutch, Spanish and Italian, drives that follow a rename in UniFi Drive, data scrubbing over all pools and the link speed in Mbit/s as an attribute. Every change is in the [changelog](CHANGELOG.md).
+**New in 26.12:** a UNAS that lacks a function such as the fan control can be set up too, French, Dutch, Spanish and Italian, drives that follow a rename in UniFi Drive, data scrubbing over all pools and the link speed in Mbit/s as an attribute. Every change is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
