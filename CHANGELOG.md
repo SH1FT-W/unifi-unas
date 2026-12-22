@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.6 – 22.12.2026
+
 - **Fixed:** A UNAS model or Drive version without one of the queried functions, for example the fan control, could not be set up at all ("The UNAS does not answer"). Now only the entities of that function are left out. A function that is missing just because Drive is still starting gets its entities as soon as it answers.
 - **Fixed:** An address with a port (for example `unas.example:8443` behind a port forward) ended in "The UNAS does not answer", because the certificate was always read from port 443.
 
