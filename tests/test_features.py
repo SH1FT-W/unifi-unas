@@ -51,6 +51,24 @@ def _mismatch() -> aiohttp.ServerFingerprintMismatch:
 # --- Zertifikat ---------------------------------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("host", "target"),
+    [
+        ("192.0.2.20", ("192.0.2.20", 443)),
+        ("unas.example:8443", ("unas.example", 8443)),
+        ("[2001:db8::1]:8443", ("2001:db8::1", 8443)),
+        ("bad:port", ("bad:port", 443)),
+    ],
+)
+async def test_certificate_is_read_from_the_entered_port(host: str, target: tuple[str, int]) -> None:
+    """The setup with a forwarded port failed: the certificate was always read from port 443."""
+    connect = AsyncMock(side_effect=OSError)
+    client = UnasClient(MagicMock(), host, "", "")
+    with patch("asyncio.open_connection", connect), pytest.raises(UnasError):
+        await READ_FINGERPRINT(client, MagicMock())
+    assert connect.call_args.args == target
+
+
 async def test_existing_entry_remembers_certificate(hass: HomeAssistant, unas: AiohttpClientMocker) -> None:
     """Einträge von vor dem Pinning merken sich beim nächsten Start das Zertifikat und nutzen es dann."""
     entry = await _setup(hass)
