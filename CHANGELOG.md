@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.7 – 22.12.2026
+
 - **Fixed:** Removing the UNAS left its list of product pictures (`.storage/unas.catalog`) and a notice about a changed certificate behind. Both now go with it.
 
 ## 26.12.6 – 22.12.2026
