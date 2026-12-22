@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Fixed:** Changing the display, the status LED or the night mode twice within a few seconds: the new value jumped back until the next poll, and setting both night mode times one after the other (for example in a script) could undo the first one. A change now shows at once.
+- **Fixed:** After a UniFi OS update the device page kept showing the old firmware version until the integration was reloaded.
 
 ## 26.12.4 – 20.12.2026
 

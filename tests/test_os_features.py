@@ -11,6 +11,7 @@ from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -168,3 +169,16 @@ async def test_refused_change_is_not_shown(
     with pytest.raises(HomeAssistantError, match="lacks the rights"):
         await hass.services.async_call("light", "turn_off", {ATTR_ENTITY_ID: LED}, blocking=True)
     assert hass.states.get(LED).state == "on"
+
+
+async def test_device_shows_new_firmware_after_update(
+    hass: HomeAssistant, setup: MockConfigEntry, unas: AiohttpClientMocker
+) -> None:
+    """The device page follows a UniFi OS update without a reload of the integration."""
+    devices = dr.async_get(hass)
+    device = devices.async_get_device_by_identifier((DOMAIN, MAC), setup.entry_id)
+    assert device is not None and device.sw_version == "6.0.11"
+    mock_unas(unas, device_info={**fixture("device_info"), "firmwareVersion": "6.1.0"})
+    await setup.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert devices.async_get(device.id).sw_version == "6.1.0"
