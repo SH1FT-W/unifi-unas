@@ -25,7 +25,14 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: UnasConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities([StorageProblem(coordinator)])
+    entry.async_on_unload(
+        track_new_items(
+            coordinator,
+            lambda d: [] if "storage" in d.missing else ["storage"],
+            lambda _: [StorageProblem(coordinator)],
+            async_add_entities,
+        )
+    )
 
     def _service_entities(services: set[str]) -> list[Entity]:
         return [ServiceRunning(coordinator, service) for service in SERVICES if service in services]

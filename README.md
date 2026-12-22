@@ -59,7 +59,7 @@ New address or another account: **three dots > Reconfigure**. Verify certificate
 <a id="entities"></a>
 ## Entities
 
-IDs for a UNAS named "UNAS 2". Names are in English, German, French, Dutch, Spanish and Italian. New disks and drives appear without a restart, a renamed drive takes its new name, and the sensor of a deleted drive goes away by itself after an hour.
+IDs for a UNAS named "UNAS 2" and Home Assistant in English; in another language new IDs follow the translated names. Functions your model does not have are left out. Names are in English, German, French, Dutch, Spanish and Italian. New disks and drives appear without a restart, a renamed drive takes its new name, and the sensor of a deleted drive goes away by itself after an hour.
 
 | Entity | Shows |
 |:--|:--|

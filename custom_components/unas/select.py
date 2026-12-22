@@ -9,7 +9,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import FAN_PROFILES
 from .coordinator import UnasConfigEntry, UnasCoordinator
-from .entity import UnasEntity
+from .entity import UnasEntity, track_new_items
 
 PARALLEL_UPDATES = 1
 
@@ -18,8 +18,14 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: UnasConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    if coordinator.data.fan_profile is not None:
-        async_add_entities([FanProfileSelect(coordinator)])
+    entry.async_on_unload(
+        track_new_items(
+            coordinator,
+            lambda d: ["fan"] if d.fan_profile is not None else [],
+            lambda _: [FanProfileSelect(coordinator)],
+            async_add_entities,
+        )
+    )
 
 
 class FanProfileSelect(UnasEntity, SelectEntity):

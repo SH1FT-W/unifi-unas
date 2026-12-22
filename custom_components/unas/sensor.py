@@ -150,6 +150,7 @@ def _memory_percent(data: UnasData) -> float | None:
 
 @dataclass(frozen=True, kw_only=True)
 class UnasSensorDescription(SensorEntityDescription):
+    part: str | None = None  # optional part of the poll it needs (UnasClient.OPTIONAL)
     value_fn: Callable[[UnasData], StateType | datetime]
     attributes_fn: Callable[[UnasData], dict[str, Any]] | None = None
 
@@ -163,6 +164,7 @@ class DiskSensorDescription(SensorEntityDescription):
 SENSORS: tuple[UnasSensorDescription, ...] = (
     UnasSensorDescription(
         key="storage_used",
+        part="storage",
         value_fn=lambda d: sum(p.used for p in d.pools.values()) if d.pools else None,
         device_class=SensorDeviceClass.DATA_SIZE,
         native_unit_of_measurement=UnitOfInformation.BYTES,
@@ -172,6 +174,7 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
     ),
     UnasSensorDescription(
         key="storage_free",
+        part="storage",
         value_fn=lambda d: sum(max(p.capacity - p.used, 0) for p in d.pools.values()) if d.pools else None,
         device_class=SensorDeviceClass.DATA_SIZE,
         native_unit_of_measurement=UnitOfInformation.BYTES,
@@ -181,6 +184,7 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
     ),
     UnasSensorDescription(
         key="storage_capacity",
+        part="storage",
         value_fn=lambda d: sum(p.capacity for p in d.pools.values()) if d.pools else None,
         entity_category=EntityCategory.DIAGNOSTIC,
         device_class=SensorDeviceClass.DATA_SIZE,
@@ -191,21 +195,28 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
     ),
     UnasSensorDescription(
         key="storage_used_percent",
+        part="storage",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=_used_percent,
     ),
     UnasSensorDescription(
-        key="storage_status", device_class=SensorDeviceClass.ENUM, options=POOL_STATES, value_fn=worst_pool_state
+        key="storage_status",
+        part="storage",
+        device_class=SensorDeviceClass.ENUM,
+        options=POOL_STATES,
+        value_fn=worst_pool_state,
     ),
     UnasSensorDescription(
         key="disks_at_risk",
+        part="storage",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: sum(1 for disk in d.disks.values() if disk.at_risk),
     ),
     UnasSensorDescription(
         key="hottest_disk",
+        part="storage",
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
@@ -232,6 +243,7 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
     ),
     UnasSensorDescription(
         key="scrub_status",
+        part="storage",
         device_class=SensorDeviceClass.ENUM,
         options=SCRUB_STATES,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -240,6 +252,7 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
     ),
     UnasSensorDescription(
         key="scrub_last_run",
+        part="storage",
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=_scrub_last_run,
@@ -278,6 +291,7 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
     ),
     UnasSensorDescription(
         key="network_receive",
+        part="network",
         value_fn=lambda d: d.receive_kbps,
         device_class=SensorDeviceClass.DATA_RATE,
         native_unit_of_measurement=UnitOfDataRate.KILOBYTES_PER_SECOND,
@@ -287,6 +301,7 @@ SENSORS: tuple[UnasSensorDescription, ...] = (
     ),
     UnasSensorDescription(
         key="network_transmit",
+        part="network",
         value_fn=lambda d: d.transmit_kbps,
         device_class=SensorDeviceClass.DATA_RATE,
         native_unit_of_measurement=UnitOfDataRate.KILOBYTES_PER_SECOND,
@@ -376,7 +391,9 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: UnasConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(UnasSensor(coordinator, description) for description in SENSORS)
+
+    def _sensors(keys: set[str]) -> list[Entity]:
+        return [UnasSensor(coordinator, description) for description in SENSORS if description.key in keys]
 
     def _disk_entities(keys: set[str]) -> list[Entity]:
         disks = disks_for(coordinator.data, keys)
@@ -385,6 +402,12 @@ async def async_setup_entry(
     def _drive_entities(ids: set[str]) -> list[Entity]:
         return [DriveUsageSensor(coordinator, drive_id) for drive_id in ids]
 
+    # A part that was not there at startup (Drive still starting) gets its sensors once it answers
+    entry.async_on_unload(
+        track_new_items(
+            coordinator, lambda d: [s.key for s in SENSORS if s.part not in d.missing], _sensors, async_add_entities
+        )
+    )
     known_drives: set[str] = set()
     entry.async_on_unload(track_new_items(coordinator, disk_keys, _disk_entities, async_add_entities))
     entry.async_on_unload(

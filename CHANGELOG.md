@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fixed:** A UNAS model or Drive version without one of the queried functions, for example the fan control, could not be set up at all ("The UNAS does not answer"). Now only the entities of that function are left out. A function that is missing just because Drive is still starting gets its entities as soon as it answers.
+
 ## 26.12.5 – 22.12.2026
 
 - **Changed:** After several wrong passwords UniFi OS locks logins for a short while. The setup now says so instead of "The UNAS does not answer or the certificate was rejected".

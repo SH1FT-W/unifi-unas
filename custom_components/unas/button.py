@@ -24,6 +24,7 @@ PARALLEL_UPDATES = 1
 @dataclass(frozen=True, kw_only=True)
 class UnasButtonDescription(ButtonEntityDescription):
     press_fn: Callable[[UnasCoordinator], Awaitable[None]]
+    part: str | None = None  # optional part of the poll it needs (UnasClient.OPTIONAL)
 
 
 async def _start_scrub(coordinator: UnasCoordinator) -> None:
@@ -64,7 +65,9 @@ BUTTONS: tuple[UnasButtonDescription, ...] = (
         entity_registry_enabled_default=False,
         press_fn=lambda c: c.async_command(c.client.power_off),
     ),
-    UnasButtonDescription(key="start_scrub", entity_category=EntityCategory.CONFIG, press_fn=_start_scrub),
+    UnasButtonDescription(
+        key="start_scrub", part="storage", entity_category=EntityCategory.CONFIG, press_fn=_start_scrub
+    ),
 )
 
 
@@ -72,7 +75,15 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: UnasConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(UnasButton(coordinator, description) for description in BUTTONS)
+
+    def _buttons(keys: set[str]) -> list[Entity]:
+        return [UnasButton(coordinator, description) for description in BUTTONS if description.key in keys]
+
+    entry.async_on_unload(
+        track_new_items(
+            coordinator, lambda d: [b.key for b in BUTTONS if b.part not in d.missing], _buttons, async_add_entities
+        )
+    )
 
     def _disk_entities(keys: set[str]) -> list[Entity]:
         disks = [d for d in disks_for(coordinator.data, keys) if d.smart_test_supported]

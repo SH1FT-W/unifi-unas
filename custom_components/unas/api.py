@@ -19,7 +19,7 @@ import logging
 import re
 import ssl
 import time
-from typing import Any
+from typing import Any, ClassVar
 
 import aiohttp
 
@@ -41,6 +41,10 @@ class UnasAuthError(UnasError):
 
 class UnasLockedError(UnasError):
     """UniFi OS refuses every login for a short while after several failed attempts (HTTP 429)."""
+
+
+class UnasNotFoundError(UnasError):
+    """UNAS has no such endpoint (HTTP 404): another model or Drive version, or Drive is still starting."""
 
 
 class UnasPermissionError(UnasError):
@@ -168,6 +172,9 @@ class Firmware:
     changelog_url: str | None
 
 
+# Answer of an optional part this UNAS does not have
+MISSING: Any = object()
+
 # Field metadata: marks the fields of UnasData that only fetch_slow() reads
 SLOW: dict[str, bool] = {"slow": True}
 
@@ -182,6 +189,8 @@ class UnasData:
     transmit_kbps: float | None
     fan_profile: str | None
     fan_profiles: list[str]
+    # Parts this UNAS does not offer (a key of UnasClient.OPTIONAL); their entities are left out
+    missing: tuple[str, ...] = ()
     # Langsame Werte (nur jede SLOW_EVERY-te Runde neu geholt)
     # Slow values carry metadata SLOW; keep_slow() copies them from the previous poll
     latest_firmware: Firmware | None = field(default=None, metadata=SLOW)
@@ -357,6 +366,14 @@ def parse_firmware(raw: dict[str, Any]) -> Firmware | None:
 
 
 class UnasClient:
+    # Parts of the fast poll besides device-info that a model may lack: part -> path
+    OPTIONAL: ClassVar[dict[str, str]] = {
+        "storage": f"{V2}/storage",
+        "drives": f"{V2}/drives",
+        "network": f"{V2}/systems/network-io",
+        "fan": f"{V2}/systems/fan-control",
+    }
+
     def __init__(
         self,
         session: aiohttp.ClientSession,
@@ -384,6 +401,9 @@ class UnasClient:
         # Header aus der Anmeldung (Cookie TOKEN + X-Csrf-Token); None = nicht angemeldet
         self._auth: dict[str, str] | None = None
         self._login_lock = asyncio.Lock()
+        # Optional parts: answered at least once / logged as not offered
+        self._answered: set[str] = set()
+        self._reported: set[str] = set()
 
     @property
     def base_url(self) -> str:
@@ -471,6 +491,8 @@ class UnasClient:
                         raise UnasError(f"{path}: session not accepted (HTTP 401)")
                     if resp.status == 403:
                         raise UnasPermissionError(f"{path}: permission denied (HTTP 403)")
+                    if resp.status == 404:
+                        raise UnasNotFoundError(f"{path}: HTTP 404")
                     if resp.status >= 300:
                         raise UnasError(f"{path}: HTTP {resp.status}")
                     if (updated := resp.headers.get("X-Updated-Csrf-Token")) and self._auth is not None:
@@ -544,15 +566,32 @@ class UnasClient:
             raise UnasError(f"{path}: {body.get('err') if isinstance(body, dict) else 'no data'}")
         return body.get("data")
 
+    async def _optional(self, part: str) -> Any:
+        """One optional part; MISSING if this UNAS never offered it (HTTP 404).
+
+        Once a part has answered, a 404 fails the poll like any other error: then it is Drive restarting or being
+        updated, and its values must not vanish as if the hardware had changed."""
+        path = self.OPTIONAL[part]
+        try:
+            result = await self._request("GET", path)
+        except UnasNotFoundError:
+            if part in self._answered:
+                raise
+            if part not in self._reported:
+                self._reported.add(part)
+                _LOGGER.info("This UNAS does not offer %s (HTTP 404), its entities are left out", path)
+            return MISSING
+        self._answered.add(part)
+        return result
+
     async def fetch(self) -> UnasData:
-        """Schneller Teil: System, Speicher, Laufwerke, Netzwerk, Lüfter."""
-        system, storage, drives, network, fan = await asyncio.gather(
-            self._request("GET", f"{V2}/systems/device-info"),
-            self._request("GET", f"{V2}/storage"),
-            self._request("GET", f"{V2}/drives"),
-            self._request("GET", f"{V2}/systems/network-io"),
-            self._request("GET", f"{V2}/systems/fan-control"),
+        """Fast part: system, storage, drives, network, fan. Only the system has to answer on every model."""
+        system, *parts = await asyncio.gather(
+            self._request("GET", f"{V2}/systems/device-info"), *(self._optional(part) for part in self.OPTIONAL)
         )
+        answers = dict(zip(self.OPTIONAL, parts, strict=True))
+        missing = tuple(part for part, answer in answers.items() if answer is MISSING)
+        storage, drives, network, fan = (None if answer is MISSING else answer for answer in answers.values())
         pools = [parse_pool(p) for p in (storage or {}).get("pools") or ()]
         # Leere Schächte führt Drive mit state „empty“; sie sind keine Platte
         disks = [parse_disk(d) for d in (storage or {}).get("disks") or () if d.get("state") != "empty"]
@@ -566,6 +605,7 @@ class UnasClient:
             transmit_kbps=_num((network or {}).get("transmitKBPS")),
             fan_profile=(fan or {}).get("currentProfile"),
             fan_profiles=list((fan or {}).get("availableProfiles") or ()),
+            missing=missing,
         )
 
     async def fetch_slow(self, data: UnasData) -> None:
