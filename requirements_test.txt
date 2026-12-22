@@ -1,2 +1,4 @@
 homeassistant==2026.9.3
 pytest-homeassistant-custom-component==0.13.366
+# The version HA 2026.9.3 pins; the test plugin only asks for "any", and habluetooth 10 dropped a helper it patches
+habluetooth==6.26.11

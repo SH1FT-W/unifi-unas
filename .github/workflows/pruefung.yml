@@ -74,7 +74,7 @@ jobs:
       - name: Installieren (neueste)
         run: |
           uv venv --python 3.14
-          grep -v -i -E '^(homeassistant|pytest-homeassistant-custom-component)==' requirements_test.txt \
+          grep -v -i -E '^(homeassistant|pytest-homeassistant-custom-component|habluetooth)==' requirements_test.txt \
             | sed -E 's/==.*//' > /tmp/req-neu.txt
           uv pip install --prerelease=allow "pytest-homeassistant[bluetooth]" -r /tmp/req-neu.txt
       - name: Alte Importe umleiten
