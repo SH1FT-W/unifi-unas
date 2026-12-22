@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 import aiohttp
@@ -9,10 +10,12 @@ from homeassistant.config_entries import SOURCE_DHCP
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker, AiohttpClientMockResponse
+from yarl import URL
 
 from custom_components.unas.catalog import CATALOG_URL
 from custom_components.unas.const import DOMAIN
@@ -118,3 +121,50 @@ async def test_dhcp_known_unas_updates_host(hass: HomeAssistant, unas: AiohttpCl
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_DHCP}, data=DHCP)
     assert result["reason"] == "already_configured"
     assert entry.data["host"] == HOST
+
+
+def _stateful_system(unas: AiohttpClientMocker) -> dict[str, Any]:
+    """/api/system keeps what is patched, like a real UNAS."""
+    system = copy.deepcopy(fixture("system"))
+
+    async def _get(method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
+        return AiohttpClientMockResponse(method, url, json=copy.deepcopy(system))
+
+    async def _patch(method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
+        for key, values in data.items():
+            system[key].update(values)
+        return AiohttpClientMockResponse(method, url, json={})
+
+    unas.clear_requests()
+    unas.get(f"{BASE}/api/system", side_effect=_get)
+    unas.patch(f"{BASE}/api/system", side_effect=_patch)
+    mock_unas(unas, clear=False)
+    return system
+
+
+async def test_changes_in_a_row_show_at_once_and_keep_each_other(
+    hass: HomeAssistant, setup: MockConfigEntry, unas: AiohttpClientMocker
+) -> None:
+    """Home Assistant polls again at most every 10 s after a command: values changed in a row must not jump back,
+    and the second night mode time must not send the old first one (the UNAS takes both times together)."""
+    system = _stateful_system(unas)
+    for brightness in (128, 51):
+        await hass.services.async_call(
+            "light", "turn_on", {ATTR_ENTITY_ID: DISPLAY, "brightness": brightness}, blocking=True
+        )
+        assert hass.states.get(DISPLAY).attributes["brightness"] == brightness
+    for entity_id, value in (("time.unas_2_night_mode_start", "23:00:00"), ("time.unas_2_night_mode_end", "06:00:00")):
+        await hass.services.async_call("time", "set_value", {ATTR_ENTITY_ID: entity_id, "time": value}, blocking=True)
+        assert hass.states.get(entity_id).state == value
+    assert (system["nightMode"]["onMinute"], system["nightMode"]["offMinute"]) == (23 * 60, 6 * 60)
+
+
+async def test_refused_change_is_not_shown(
+    hass: HomeAssistant, setup: MockConfigEntry, unas: AiohttpClientMocker
+) -> None:
+    unas.clear_requests()
+    unas.patch(f"{BASE}/api/system", status=403)
+    mock_unas(unas, clear=False)
+    with pytest.raises(HomeAssistantError, match="lacks the rights"):
+        await hass.services.async_call("light", "turn_off", {ATTR_ENTITY_ID: LED}, blocking=True)
+    assert hass.states.get(LED).state == "on"

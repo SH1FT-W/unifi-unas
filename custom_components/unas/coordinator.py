@@ -170,9 +170,19 @@ class UnasCoordinator(DataUpdateCoordinator[UnasData]):
         self._cert_issue = True
 
     async def async_os_command(self, changes: dict[str, Any]) -> None:
-        """UniFi-OS-Einstellung ändern; diese stehen im langsamen Teil, deshalb den gleich mit abfragen."""
+        """Change UniFi OS settings; they belong to the slow poll, so the next poll includes it."""
         self._round = 0
-        await self.async_command(lambda: self.client.set_os(changes))
+
+        async def _change() -> None:
+            await self.client.set_os(changes)
+            # Show the change at once: after a command HA polls at most every 10 s, until then the value would jump
+            # back, and the night mode (both times are sent together) would undo a time set just before
+            settings = self.data.os_settings
+            for key, values in changes.items():
+                settings[key] = {**(settings.get(key) or {}), **values}
+            self.async_update_listeners()
+
+        await self.async_command(_change)
 
     async def async_command(self, command: Callable[[], Awaitable[None]]) -> None:
         """Befehl an die UNAS schicken und danach (gebündelt) neu abfragen."""

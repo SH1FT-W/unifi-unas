@@ -14,6 +14,7 @@ Worauf sich dieses Repo bei Home Assistant verlässt. Bei jeder Änderung am Cod
 |---|---|---|
 | `DeviceInfo` kennt `via_device_id` (Geräte-ID) und `translation_key`/`translation_placeholders` für Gerätenamen | `entity.py` `UnasDiskEntity` | `tests/test_setup.py::test_devices_and_values` |
 | `DeviceInfo` ist seit 2026.12 eine Dataclass (davor TypedDict); Zugriff wie auf ein Dict (Entpacken, `info[…] = …`) loggt HA und endet mit 2027.12. Darum alle Felder über den Konstruktor und für die Geräte-Registry `as_dict()`, falls vorhanden (`device_info_fields`) | `entity.py`, `__init__.py` `async_setup_entry` | `tests/test_setup.py::test_device_info_without_mapping_access` |
+| `async_request_refresh` fragt nach einem Befehl höchstens alle 10 s neu ab; Änderungen an Display, LED und Nachtmodus stehen deshalb sofort in `data.os_settings` | `coordinator.py` `async_os_command` | `tests/test_os_features.py::test_changes_in_a_row_show_at_once_and_keep_each_other` |
 | Zeroconf-Matcher `_smb._tcp` mit `name: unas*` startet `async_step_zeroconf` | `manifest.json`, `config_flow.py` | `tests/test_config_flow.py::test_zeroconf` |
 | DHCP-Matcher (nur `macaddress`) startet `async_step_dhcp` auch aus HAs ARP-Scan; HA lädt die Integration dafür ohne Eintrag | `manifest.json`, `config_flow.py` | `tests/test_os_features.py::test_dhcp_finds_renamed_unas` (der ARP-Scan selbst nur am echten HA) |
 | `_abort_if_unique_id_configured(updates=…)` übernimmt eine neue Adresse | `config_flow.py` | `test_config_flow.py`, `test_os_features.py` |
