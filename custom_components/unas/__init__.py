@@ -9,13 +9,14 @@ import aiohttp
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, CONF_VERIFY_SSL, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_create_clientsession, async_get_clientsession
 from homeassistant.util.ssl import get_default_no_verify_context
 
 from .api import UnasClient, UnasError
+from .catalog import async_remove_catalog
 from .const import CONF_FINGERPRINT, DOMAIN
-from .coordinator import UnasConfigEntry, UnasCoordinator, delete_pool_issues
+from .coordinator import UnasConfigEntry, UnasCoordinator, cert_issue_id, delete_pool_issues
 from .entity import device_info_fields, disk_identifier, entry_key, unas_device_info
 
 PLATFORMS = [
@@ -109,8 +110,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: UnasConfigEntry) -> boo
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: UnasConfigEntry) -> None:
-    """Removed UNAS: its pool notices would otherwise stay until Home Assistant restarts."""
+    """Removed UNAS: its repair notices would otherwise stay until Home Assistant restarts, the picture list forever."""
     delete_pool_issues(hass, entry)
+    ir.async_delete_issue(hass, DOMAIN, cert_issue_id(entry))
+    if not any(
+        other.entry_id != entry.entry_id for other in hass.config_entries.async_entries(DOMAIN, include_ignore=False)
+    ):
+        await async_remove_catalog(hass)
 
 
 async def async_remove_config_entry_device(hass: HomeAssistant, entry: UnasConfigEntry, device: dr.DeviceEntry) -> bool:

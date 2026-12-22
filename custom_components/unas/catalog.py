@@ -64,3 +64,8 @@ async def async_load_pictures(hass: HomeAssistant) -> dict[str, str]:
         await store.async_save({"fetched": time.time(), "icons": fresh})
         return fresh
     return dict(icons)
+
+
+async def async_remove_catalog(hass: HomeAssistant) -> None:
+    """Delete the cached picture list (shared by all entries, so only with the last one)."""
+    await Store[dict[str, Any]](hass, STORAGE_VERSION, f"{DOMAIN}.catalog").async_remove()

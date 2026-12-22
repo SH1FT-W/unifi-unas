@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import hashlib
 import ssl
@@ -20,7 +21,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components import unas as unas_init
-from custom_components.unas.api import UnasClient, UnasError, format_fingerprint
+from custom_components.unas.api import UnasCertificateError, UnasClient, UnasError, format_fingerprint
 from custom_components.unas.const import DOMAIN
 
 from .conftest import BASE, ENTRY_DATA, FINGERPRINT, HOST, MAC, V1, V2, fixture, mock_unas
@@ -137,6 +138,19 @@ async def test_certificate_ok_again_removes_repair(hass: HomeAssistant, aioclien
     mock_unas(aioclient_mock)
     await _tick(hass, entry)
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"cert_changed_{entry.entry_id}") is None
+
+
+async def test_certificate_repair_removed_with_the_entry(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.post("https://192.0.2.20/api/auth/login", exc=_mismatch())
+    mock_unas(aioclient_mock, clear=False)
+    entry = await _setup(hass, {**ENTRY_DATA, "fingerprint": FINGERPRINT})
+    issue = (DOMAIN, f"cert_changed_{entry.entry_id}")
+    assert issue in ir.async_get(hass).issues
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert issue not in ir.async_get(hass).issues
 
 
 async def test_login_certificate_changed(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
@@ -359,3 +373,24 @@ async def test_link_speed_unknown_label(hass: HomeAssistant, unas: AiohttpClient
     assert state.state == "SFP+"
     assert state.attributes["speed_mbps"] is None
     assert "max_speed" not in state.attributes
+
+
+async def test_remove_while_a_poll_runs(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """The poll after a command ends after the removal: its certificate error raises no repair any more."""
+    mock_unas(aioclient_mock)
+    entry = await _setup(hass, {**ENTRY_DATA, "fingerprint": FINGERPRINT})
+    coordinator = entry.runtime_data
+    started, answer = asyncio.Event(), asyncio.Event()
+
+    async def slow() -> None:
+        started.set()
+        await answer.wait()
+        raise UnasCertificateError(NEW_FINGERPRINT)
+
+    with patch.object(coordinator.client, "fetch", slow):
+        command = hass.async_create_task(coordinator.async_command(AsyncMock()))
+        await started.wait()
+        await hass.config_entries.async_remove(entry.entry_id)
+        answer.set()
+        await command
+    assert not [key for key in ir.async_get(hass).issues if key[0] == DOMAIN]

@@ -81,6 +81,22 @@ async def test_product_picture(hass: HomeAssistant, aioclient_mock: AiohttpClien
         assert hass.states.get(entity_id).attributes["entity_picture"].endswith("/icon-unas2w_257x257.png")
 
 
+async def test_catalog_file_removed_with_the_last_entry(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, hass_storage: dict[str, Any]
+) -> None:
+    catalog = {"devices": [{"sysid": "ea62", "icon": {"id": "icon-unas2w", "resolutions": [[257, 257]]}}]}
+    aioclient_mock.get(CATALOG_URL, json=catalog)
+    mock_unas(aioclient_mock, clear=False)
+    entry = await _setup(hass)
+    other = MockConfigEntry(domain=DOMAIN, title="UNAS Pro", unique_id="aa:bb:cc:dd:ee:00", data=ENTRY_DATA)
+    other.add_to_hass(hass)
+    assert f"{DOMAIN}.catalog" in hass_storage
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert f"{DOMAIN}.catalog" in hass_storage  # still used by the other UNAS
+    await hass.config_entries.async_remove(other.entry_id)
+    assert f"{DOMAIN}.catalog" not in hass_storage
+
+
 async def test_product_picture_offline(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
     aioclient_mock.get(CATALOG_URL, exc=aiohttp.ClientConnectionError("offline"))
     mock_unas(aioclient_mock, clear=False)

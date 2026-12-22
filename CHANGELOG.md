@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fixed:** Removing the UNAS left its list of product pictures (`.storage/unas.catalog`) and a notice about a changed certificate behind. Both now go with it.
+
 ## 26.12.6 – 22.12.2026
 
 - **Fixed:** A UNAS model or Drive version without one of the queried functions, for example the fan control, could not be set up at all ("The UNAS does not answer"). Now only the entities of that function are left out. A function that is missing just because Drive is still starting gets its entities as soon as it answers.

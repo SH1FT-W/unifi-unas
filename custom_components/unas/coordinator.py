@@ -96,10 +96,17 @@ class UnasCoordinator(DataUpdateCoordinator[UnasData]):
         self._round += 1
         return data
 
+    @property
+    def _removed(self) -> bool:
+        """Entry deleted: a poll or command still running must not bring its files or repair notices back."""
+        return self.hass.config_entries.async_get_entry(self.config_entry.entry_id) is None
+
     def _update_pool_issues(self, data: UnasData) -> None:
         """One repair notice per damaged pool; it goes away by itself once the pool is healthy again.
 
         A pool in an unknown state keeps whatever notice it has: no new alarm, but no all-clear either."""
+        if self._removed:
+            return
         if not data.pools:
             # No pools in the answer (e.g. while Drive starts up): no all-clear for notices of earlier polls
             return
@@ -152,6 +159,8 @@ class UnasCoordinator(DataUpdateCoordinator[UnasData]):
     def _raise_cert_issue(self, err: UnasCertificateError) -> None:
         """Reparatur-Hinweis mit altem und neuem Fingerabdruck; bestätigt der Nutzer, gilt das neue Zertifikat."""
         entry = self.config_entry
+        if self._removed:
+            return
         ir.async_create_issue(
             self.hass,
             DOMAIN,
