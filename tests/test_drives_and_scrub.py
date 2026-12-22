@@ -59,9 +59,14 @@ async def test_renamed_drive_keeps_name_set_by_user(
 ) -> None:
     er.async_get(hass).async_update_entity(TIME_MACHINE, name="My backups")
     await hass.async_block_till_done()
+    # HA 2026.11 puts the device name in front of a name set by the user ("UNAS 2 My backups"), older versions do not
+    shown = hass.states.get(TIME_MACHINE).attributes["friendly_name"]
+    assert shown in ("My backups", "UNAS 2 My backups")
     mock_unas(aioclient_mock, drives=_drives(rename=(TIME_MACHINE_ID, "Backups")))
     await _tick(hass, setup)
-    assert hass.states.get(TIME_MACHINE).attributes["friendly_name"] == "My backups"
+    assert hass.states.get(TIME_MACHINE).attributes["friendly_name"] == shown
+    entry = er.async_get(hass).async_get(TIME_MACHINE)
+    assert (entry.name, entry.original_name) == ("My backups", "Backups used")
 
 
 async def test_deleted_drive_removed_after_an_hour_and_added_again_when_back(
