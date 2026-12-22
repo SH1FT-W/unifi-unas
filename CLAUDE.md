@@ -5,14 +5,12 @@ UniFi Drive, entwickelt und geprüft an einer UNAS 2 (der Test-UNAS).
 
 - Repo ist **öffentlich**: nichts Persönliches ins Repo (keine Namen, echten IPs/MACs/Seriennummern, Laufwerksnamen,
   Heimnetz-Details, lokalen Pfade). Testdaten bleiben fiktiv (192.0.2.x, aa:bb:cc:dd:ee:ff, SERIAL1, Zufalls-UUIDs).
-- README, CHANGELOG, Release-Notizen, Issue-Texte und Commit-Texte auf Englisch, ohne Gedankenstriche im Fließtext.
-  Code-Kommentare englisch (bestehende deutsche nur bei Änderungen an der Datei mit übersetzen).
-- Lokal committen ok, Push und Releases nur nach Rückfrage. Prod-HA nie selbst anfassen (Update kommt über HACS).
+- README, CHANGELOG, Release-Notizen, Issue-Texte und Commit-Texte auf Englisch.
 - Qualität: Platin der HA Integration Quality Scale ist die Untergrenze (`quality_scale.yaml` mitpflegen).
 
 ## Version
-Versionen über `tools/next-version` (globale Regeln); die manifest-Version steht bis zum Release auf genau dieser
-Nummer. CHANGELOG `## YY.M.N – DD.MM.YYYY` (englisch), offene Punkte unter `## Unreleased`.
+Die manifest-Version steht bis zum Release auf genau dieser
+Nummer. CHANGELOG `## YY.M.N – DD.MM.YYYY` (englisch).
 
 ## Schnittstelle (13.10., 19.10. und 22.10.2026 aus UniFi OS / Drive ausgelesen, an der Test-UNAS geprüft)
 
