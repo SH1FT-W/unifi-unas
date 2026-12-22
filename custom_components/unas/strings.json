@@ -53,6 +53,7 @@
     "error": {
       "cannot_connect": "The UNAS does not answer or the certificate was rejected. Check the address and the certificate option.",
       "invalid_auth": "Username or password is wrong.",
+      "login_locked": "UniFi OS has locked logins for a short while after several failed attempts. Wait a few minutes, then try again.",
       "not_unas": "This device does not look like a UniFi NAS.",
       "unknown": "Unexpected error.",
       "wrong_device": "This address belongs to a different UNAS.",
@@ -83,6 +84,7 @@
     "error": {
       "cannot_connect": "The UNAS does not answer or the certificate was rejected. Check the address and the certificate option.",
       "invalid_auth": "Username or password is wrong.",
+      "login_locked": "UniFi OS has locked logins for a short while after several failed attempts. Wait a few minutes, then try again.",
       "not_unas": "This device does not look like a UniFi NAS.",
       "no_permission": "Login works, but the account has no access to UniFi Drive.",
       "cert_changed": "The UNAS shows a different certificate than at setup. Check the repair notice under Settings → Repairs."

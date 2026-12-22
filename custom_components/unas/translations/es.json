@@ -53,6 +53,7 @@
     "error": {
       "cannot_connect": "El UNAS no responde o se rechazó el certificado. Comprueba la dirección y la opción del certificado.",
       "invalid_auth": "El nombre de usuario o la contraseña no son correctos.",
+      "login_locked": "UniFi OS bloquea los inicios de sesión durante un rato tras varios intentos fallidos. Espera unos minutos y vuelve a intentarlo.",
       "not_unas": "Este dispositivo no parece un NAS UniFi.",
       "unknown": "Error inesperado.",
       "wrong_device": "Esta dirección pertenece a otro UNAS.",
@@ -83,6 +84,7 @@
     "error": {
       "cannot_connect": "El UNAS no responde o se rechazó el certificado. Comprueba la dirección y la opción del certificado.",
       "invalid_auth": "El nombre de usuario o la contraseña no son correctos.",
+      "login_locked": "UniFi OS bloquea los inicios de sesión durante un rato tras varios intentos fallidos. Espera unos minutos y vuelve a intentarlo.",
       "not_unas": "Este dispositivo no parece un NAS UniFi.",
       "no_permission": "El inicio de sesión funciona, pero la cuenta no tiene acceso a UniFi Drive.",
       "cert_changed": "El UNAS muestra un certificado distinto al de la configuración. Revisa el aviso en Ajustes → Reparaciones."

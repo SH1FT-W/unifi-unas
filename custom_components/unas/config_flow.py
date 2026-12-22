@@ -19,7 +19,7 @@ from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import voluptuous as vol
 
 from . import async_read_fingerprint, create_client, verify_ssl_option
-from .api import UnasAuthError, UnasCertificateError, UnasError, UnasPermissionError
+from .api import UnasAuthError, UnasCertificateError, UnasError, UnasLockedError, UnasPermissionError
 from .const import CONF_FINGERPRINT, DOMAIN
 
 _PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
@@ -62,6 +62,8 @@ async def validate(
         result = await client.fetch()
     except UnasAuthError:
         return "invalid_auth", None, ""
+    except UnasLockedError:
+        return "login_locked", None, ""
     except UnasPermissionError:
         return "no_permission", None, ""
     except UnasCertificateError:

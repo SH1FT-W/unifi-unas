@@ -70,7 +70,7 @@ async def test_user_flow_accepts_pasted_address(hass: HomeAssistant, unas: Aioht
 
 @pytest.mark.parametrize(
     ("login_status", "error"),
-    [(403, "invalid_auth"), (500, "cannot_connect")],
+    [(403, "invalid_auth"), (429, "login_locked"), (500, "cannot_connect")],
 )
 async def test_user_flow_errors(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, login_status: int, error: str

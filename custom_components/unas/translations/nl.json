@@ -53,6 +53,7 @@
     "error": {
       "cannot_connect": "De UNAS reageert niet of het certificaat is geweigerd. Controleer het adres en de certificaatoptie.",
       "invalid_auth": "Gebruikersnaam of wachtwoord is onjuist.",
+      "login_locked": "UniFi OS blokkeert inloggen korte tijd na meerdere mislukte pogingen. Wacht een paar minuten en probeer het dan opnieuw.",
       "not_unas": "Dit apparaat lijkt geen UniFi-NAS te zijn.",
       "unknown": "Onverwachte fout.",
       "wrong_device": "Dit adres hoort bij een andere UNAS.",
@@ -83,6 +84,7 @@
     "error": {
       "cannot_connect": "De UNAS reageert niet of het certificaat is geweigerd. Controleer het adres en de certificaatoptie.",
       "invalid_auth": "Gebruikersnaam of wachtwoord is onjuist.",
+      "login_locked": "UniFi OS blokkeert inloggen korte tijd na meerdere mislukte pogingen. Wacht een paar minuten en probeer het dan opnieuw.",
       "not_unas": "Dit apparaat lijkt geen UniFi-NAS te zijn.",
       "no_permission": "Aanmelden lukt, maar het account heeft geen toegang tot UniFi Drive.",
       "cert_changed": "De UNAS toont een ander certificaat dan bij het instellen. Bekijk de melding onder Instellingen → Reparaties."

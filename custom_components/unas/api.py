@@ -39,6 +39,10 @@ class UnasAuthError(UnasError):
     """Anmeldung abgelehnt: Benutzername oder Passwort falsch."""
 
 
+class UnasLockedError(UnasError):
+    """UniFi OS refuses every login for a short while after several failed attempts (HTTP 429)."""
+
+
 class UnasPermissionError(UnasError):
     """Angemeldet, aber dem Konto fehlen die Rechte (403), z. B. Admin-Rechte in UniFi OS für Neustart/Updates."""
 
@@ -413,8 +417,10 @@ class UnasClient:
                         # Falsches Passwort meldet UniFi OS mit 403 (nicht 401), Sperre nach Fehlversuchen mit 429
                         if resp.status in (400, 401, 403):
                             raise UnasAuthError("login rejected")
+                        if resp.status == 429:
+                            raise UnasLockedError("login locked after failed attempts (HTTP 429)")
                         if resp.status != 200:
-                            # 429 = Sperre nach Fehlversuchen, 3xx/5xx = UNAS startet gerade
+                            # 3xx/5xx = UNAS startet gerade
                             raise UnasError(f"login: HTTP {resp.status}")
                         auth: dict[str, str] = {}
                         if token := resp.cookies.get("TOKEN"):

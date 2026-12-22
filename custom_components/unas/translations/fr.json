@@ -53,6 +53,7 @@
     "error": {
       "cannot_connect": "L'UNAS ne répond pas ou le certificat a été refusé. Vérifiez l'adresse et l'option du certificat.",
       "invalid_auth": "Nom d'utilisateur ou mot de passe incorrect.",
+      "login_locked": "UniFi OS bloque les connexions pendant un court moment après plusieurs échecs. Attendez quelques minutes, puis réessayez.",
       "not_unas": "Cet appareil ne semble pas être un NAS UniFi.",
       "unknown": "Erreur inattendue.",
       "wrong_device": "Cette adresse appartient à un autre UNAS.",
@@ -83,6 +84,7 @@
     "error": {
       "cannot_connect": "L'UNAS ne répond pas ou le certificat a été refusé. Vérifiez l'adresse et l'option du certificat.",
       "invalid_auth": "Nom d'utilisateur ou mot de passe incorrect.",
+      "login_locked": "UniFi OS bloque les connexions pendant un court moment après plusieurs échecs. Attendez quelques minutes, puis réessayez.",
       "not_unas": "Cet appareil ne semble pas être un NAS UniFi.",
       "no_permission": "La connexion fonctionne, mais le compte n'a pas accès à UniFi Drive.",
       "cert_changed": "L'UNAS présente un autre certificat que lors de la configuration. Consultez l'avis sous Paramètres → Réparations."

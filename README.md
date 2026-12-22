@@ -165,7 +165,7 @@ actions:
 <details>
 <summary>Troubleshooting</summary>
 
-- **"Username or password is wrong".** Is it a local account? After several failed attempts UniFi OS locks logins for a short while (HTTP 429).
+- **"Username or password is wrong".** Is it a local account? After several failed attempts UniFi OS locks logins for a short while; the setup then says so. Wait a few minutes.
 - **"Login works, but the account has no access to UniFi Drive".** Give the user access to UniFi Drive in UniFi OS.
 - **Repair "storage pool is damaged".** A disk of the RAID failed or is missing. Replace it in UniFi Drive under Storage; the notice goes away by itself.
 - **All entities unavailable.** The UNAS does not answer at its address. Use **three dots > Reconfigure**. During a restart or an update the values are briefly unavailable and come back on their own.
